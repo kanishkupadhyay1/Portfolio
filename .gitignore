@@ -1,0 +1,42 @@
+# Dependencies
+node_modules
+.pnp
+.pnp.js
+
+# Build output
+dist
+dist-ssr
+*.local
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Editor / OS
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+Thumbs.db
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Unused full-body raw photos (only cropped waist-up assets are deployed)
+src/assets/photos/about-builder.jpg
+src/assets/photos/highlight-event.jpg
+src/assets/photos/portrait-hero.jpg
+src/assets/photos/sticker-hero-sitting.webp
+src/assets/photos/sticker-leaning.webp
+src/assets/photos/sticker-standing.webp

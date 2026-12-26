@@ -1,0 +1,507 @@
+@import "tailwindcss";
+
+/* ─── Theme Tokens ──────────────────────────────────────────────────────────── */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-primary: #0B0D17;
+  --bg-secondary: #121626;
+  --bg-elevated: rgba(20, 24, 38, 0.78);
+  --bg-surface-solid: #141826;
+  --bg-chip: rgba(255, 255, 255, 0.055);
+  --bg-nav: rgba(13, 17, 30, 0.72);
+  --bg-nav-scrolled: rgba(13, 17, 30, 0.88);
+  --border-hairline: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.16);
+
+  --text-primary: #F8FAFC;
+  --text-secondary: #CBD5E1;
+  --text-muted: #A1AEC2;
+
+  /* Chromatic accents */
+  --accent-violet: #8B5CF6;
+  --accent-cyan: #22D3EE;
+  --accent-coral: #FB7185;
+  --accent-emerald: #34D399;
+  --accent-amber: #FBBF24;
+  --accent-sky: #38BDF8;
+  --accent-indigo: #818CF8;
+
+  /* Mesh glows */
+  --mesh-1: rgba(139, 92, 246, 0.17);
+  --mesh-2: rgba(34, 211, 238, 0.14);
+  --mesh-3: rgba(251, 113, 133, 0.13);
+  --mesh-4: rgba(52, 211, 153, 0.11);
+  --mesh-5: rgba(251, 191, 36, 0.09);
+
+  /* Card & Sticker shadows */
+  --card-shadow: 0 18px 50px -22px rgba(0, 0, 0, 0.65);
+  --card-inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --sticker-rim: #FFFDF9;
+  --sticker-drop: rgba(124, 58, 237, 0.32);
+
+  /* Cursor */
+  --cursor-dot: #F8FAFC;
+  --cursor-ring: rgba(248, 250, 252, 0.42);
+  --cursor-ring-active: rgba(139, 92, 246, 0.78);
+  --cursor-label-bg: rgba(139, 92, 246, 0.94);
+  --cursor-label-text: #FFFFFF;
+
+  --grid-line: rgba(255, 255, 255, 0.042);
+
+  --font-display: 'Syne', 'Space Grotesk', system-ui, sans-serif;
+  --font-heading: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg-primary: #FAF7F2;
+  --bg-secondary: #F2ECE1;
+  --bg-elevated: rgba(255, 255, 255, 0.92);
+  --bg-surface-solid: #FFFFFF;
+  --bg-chip: rgba(15, 23, 42, 0.045);
+  --bg-nav: rgba(255, 253, 249, 0.78);
+  --bg-nav-scrolled: rgba(255, 255, 255, 0.92);
+  --border-hairline: rgba(15, 23, 42, 0.09);
+  --border-strong: rgba(15, 23, 42, 0.16);
+
+  --text-primary: #0F172A;
+  --text-secondary: #334155;
+  --text-muted: #475569;
+
+  /* Chromatic accents (rich editorial saturation on warm paper) */
+  --accent-violet: #7C3AED;
+  --accent-cyan: #0891B2;
+  --accent-coral: #E11D48;
+  --accent-emerald: #059669;
+  --accent-amber: #D97706;
+  --accent-sky: #0284C7;
+  --accent-indigo: #4F46E5;
+
+  /* Soft watercolor chromatic washes */
+  --mesh-1: rgba(167, 139, 250, 0.24);
+  --mesh-2: rgba(103, 232, 249, 0.22);
+  --mesh-3: rgba(253, 164, 175, 0.26);
+  --mesh-4: rgba(110, 231, 183, 0.22);
+  --mesh-5: rgba(253, 224, 71, 0.20);
+
+  /* Card & Sticker shadows */
+  --card-shadow: 0 14px 36px -18px rgba(15, 23, 42, 0.14);
+  --card-inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --sticker-rim: #FFFFFF;
+  --sticker-drop: rgba(124, 58, 237, 0.22);
+
+  /* Cursor */
+  --cursor-dot: #0F172A;
+  --cursor-ring: rgba(15, 23, 42, 0.34);
+  --cursor-ring-active: rgba(124, 58, 237, 0.85);
+  --cursor-label-bg: rgba(15, 23, 42, 0.92);
+  --cursor-label-text: #FAF7F2;
+
+  --grid-line: rgba(15, 23, 42, 0.048);
+}
+
+html {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  scroll-behavior: auto;
+  overflow-x: clip;
+  transition: background-color 0.35s ease, color 0.35s ease;
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  overflow-x: clip;
+  min-height: 100svh;
+  transition: background-color 0.35s ease, color 0.35s ease;
+}
+
+/* ─── Live Circular Water-Bubble View Transitions ───────────────────────────── */
+html.theme-ripple-active,
+html.theme-ripple-active *,
+html.theme-ripple-active *::before,
+html.theme-ripple-active *::after {
+  transition: none !important;
+}
+
+/* Briefly fade custom cursor layer during capture so no stale cursor freezes */
+html.theme-ripple-active .studio-cursor-layer {
+  opacity: 0 !important;
+}
+
+.theme-water-crest {
+  view-transition-name: theme-water-crest;
+}
+
+.theme-water-echo {
+  view-transition-name: theme-water-echo;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  z-index: 2;
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-group(theme-water-crest),
+::view-transition-group(theme-water-echo) {
+  z-index: 10;
+  animation: none;
+  overflow: visible;
+}
+
+::view-transition-old(theme-water-crest),
+::view-transition-old(theme-water-echo) {
+  display: none;
+}
+
+::view-transition-new(theme-water-crest),
+::view-transition-new(theme-water-echo) {
+  animation: none;
+  transform-origin: center center;
+  mix-blend-mode: normal;
+}
+
+/* Subtle local button splash ring */
+@keyframes themeIconSplash {
+  0% {
+    transform: scale(0.5);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+.animate-theme-splash {
+  animation: themeIconSplash 460ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Global multi-hue ambient chromatic mesh backdrop */
+.chromatic-mesh-bg {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-image:
+    radial-gradient(600px circle at 12% 14%, var(--mesh-1), transparent 62%),
+    radial-gradient(560px circle at 88% 18%, var(--mesh-2), transparent 60%),
+    radial-gradient(540px circle at 78% 58%, var(--mesh-3), transparent 64%),
+    radial-gradient(560px circle at 18% 72%, var(--mesh-4), transparent 62%),
+    radial-gradient(500px circle at 54% 92%, var(--mesh-5), transparent 62%);
+  transition: opacity 0.4s ease;
+}
+
+/* Custom studio cursor hides native pointer only on fine-pointer desktop when active */
+html.studio-cursor-active,
+html.studio-cursor-active * {
+  cursor: none !important;
+}
+
+html.studio-cursor-active input,
+html.studio-cursor-active textarea,
+html.studio-cursor-active [contenteditable="true"],
+html.studio-cursor-active .native-text-cursor {
+  cursor: text !important;
+}
+
+/* Film grain overlay (~2% opacity) */
+.film-grain {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  opacity: 0.022;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 220px 220px;
+}
+
+[data-theme="light"] .film-grain {
+  opacity: 0.018;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-heading {
+  font-family: var(--font-heading);
+}
+
+.font-mono-tech {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Theme-aware glass / paper surface token */
+.glass-surface {
+  background: var(--bg-elevated);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-hairline);
+  box-shadow: var(--card-shadow), var(--card-inner-highlight);
+  transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* Editorial underline link hover wipe */
+.editorial-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.editorial-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 1.5px;
+  background: linear-gradient(90deg, var(--accent-violet), var(--accent-cyan), var(--accent-coral));
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.editorial-link:hover::after,
+.editorial-link:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* Natural, lively portrait rendering (no dark dimming) */
+.editorial-photo-natural {
+  filter: contrast(1.03) saturate(1.04);
+}
+
+/* Die-cut sticker contour using chained crisp white/cream paper drop-shadows */
+.diecut-sticker {
+  filter:
+    drop-shadow(0 0 0 var(--sticker-rim))
+    drop-shadow(2px 0 0 var(--sticker-rim))
+    drop-shadow(-2px 0 0 var(--sticker-rim))
+    drop-shadow(0 2px 0 var(--sticker-rim))
+    drop-shadow(0 -2px 0 var(--sticker-rim))
+    drop-shadow(2px 2px 0 var(--sticker-rim))
+    drop-shadow(-2px -2px 0 var(--sticker-rim))
+    drop-shadow(2px -2px 0 var(--sticker-rim))
+    drop-shadow(-2px 2px 0 var(--sticker-rim))
+    drop-shadow(3px 0 0 var(--sticker-rim))
+    drop-shadow(-3px 0 0 var(--sticker-rim))
+    drop-shadow(0 3px 0 var(--sticker-rim))
+    drop-shadow(0 -3px 0 var(--sticker-rim))
+    drop-shadow(0 18px 28px var(--sticker-drop));
+  transition: filter 0.32s cubic-bezier(0.22, 1, 0.36, 1), transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.diecut-sticker-violet {
+  --sticker-drop: rgba(124, 58, 237, 0.34);
+}
+
+.diecut-sticker-amber {
+  --sticker-drop: rgba(245, 158, 11, 0.30);
+}
+
+.diecut-sticker-coral {
+  --sticker-drop: rgba(244, 63, 94, 0.30);
+}
+
+[data-theme="light"] .diecut-sticker-violet {
+  --sticker-drop: rgba(124, 58, 237, 0.24);
+}
+
+[data-theme="light"] .diecut-sticker-amber {
+  --sticker-drop: rgba(217, 119, 6, 0.22);
+}
+
+[data-theme="light"] .diecut-sticker-coral {
+  --sticker-drop: rgba(225, 29, 72, 0.22);
+}
+
+/* Gentle idle sticker float (±4px slow sine) */
+@keyframes stickerFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.animate-sticker-float {
+  animation: stickerFloat 5.2s ease-in-out infinite;
+}
+
+.animate-sticker-float-delayed {
+  animation: stickerFloat 5.8s ease-in-out 1.4s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-sticker-float,
+  .animate-sticker-float-delayed {
+    animation: none;
+  }
+}
+
+/* Subtle pulsing status indicator */
+@keyframes mintPulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.85);
+  }
+}
+
+.animate-mint-pulse {
+  animation: mintPulse 2.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-mint-pulse {
+    animation: none;
+  }
+}
+
+/* Custom flame & smoke ambient drift keyframes for IIT Indore spotlight */
+@keyframes flameSway {
+  0%, 100% {
+    transform: scaleY(1) skewX(0deg);
+  }
+  50% {
+    transform: scaleY(1.08) skewX(-2.5deg);
+  }
+}
+
+@keyframes plumeDrift {
+  0%, 100% {
+    transform: translate(0px, 0px) scale(1);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translate(12px, -10px) scale(1.06);
+    opacity: 0.92;
+  }
+}
+
+@keyframes ocrSweep {
+  0%, 100% {
+    transform: translateY(-38px);
+    opacity: 0.2;
+  }
+  50% {
+    transform: translateY(42px);
+    opacity: 0.95;
+  }
+}
+
+@keyframes waveBounce {
+  0%, 100% {
+    transform: scaleY(0.55);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes radarPing {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+
+.animate-flame-sway {
+  animation: flameSway 2.6s ease-in-out infinite;
+  transform-origin: bottom center;
+}
+
+.animate-plume-drift {
+  animation: plumeDrift 5.5s ease-in-out infinite;
+}
+
+.animate-ocr-sweep {
+  animation: ocrSweep 2.8s ease-in-out infinite;
+}
+
+.animate-radar-ping {
+  animation: radarPing 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-flame-sway,
+  .animate-plume-drift,
+  .animate-ocr-sweep,
+  .animate-radar-ping {
+    animation: none;
+  }
+}
+
+/* Clean custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-primary);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(139, 92, 246, 0.32);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(139, 92, 246, 0.56);
+}
+
+/* Lenis smooth scroll base */
+html.lenis, html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* Focus ring accessibility */
+:focus-visible {
+  outline: 2px solid var(--accent-violet);
+  outline-offset: 2px;
+}
+
+/* Hero subtle radial grid mask */
+.hero-subtle-grid {
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse 82% 72% at 50% 45%, #000 35%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 82% 72% at 50% 45%, #000 35%, transparent 100%);
+}
