@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { RotateCcw, Sparkles, Cpu } from 'lucide-react';
+import { RotateCcw } from 'lucide-react';
 import type { PhotoSlot } from '../../data/profile';
 import { useTheme } from '../theme/ThemeProvider';
 import { useCursorMode } from '../cursor/useCursorMode';
@@ -12,12 +12,11 @@ interface EnvelopeHeroProps {
 }
 
 /**
- * High-Performance 3D Architectural Envelope Hero:
- * - Zero CSS filter: drop-shadow() (white paper rim + shadow baked straight into WebP!)
- * - Zero blur-[60px] ambient divs (replaced with pure radial-gradient!)
- * - Zero backdrop-filter on floating Hero micro-cards
- * - Single throttled RAF updates parallax & tilt via direct DOM transforms (zero React re-renders!)
- * - Clears will-change once opening flap settles
+ * Physically Accurate 3D Architectural Envelope Hero:
+ * - z-10: Envelope back wall + luminous inner gradient liner + opened upward-pointing flap
+ * - z-20: Rising baked waist-up sticker cutout (legs completely clipped below pocket line)
+ * - z-30: Front V-fold pocket (bottom + left + right flaps remaining in front of lower torso)
+ * - Zero floating tech pills, zero CSS drop-shadow(), zero backdrop-filter, zero blur()
  */
 export function EnvelopeHero({ slot, startReveal, onOpenLightbox }: EnvelopeHeroProps) {
   const { theme } = useTheme();
@@ -30,8 +29,6 @@ export function EnvelopeHero({ slot, startReveal, onOpenLightbox }: EnvelopeHero
 
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const cutoutRef = useRef<HTMLButtonElement | null>(null);
-  const chipLeftRef = useRef<HTMLDivElement | null>(null);
-  const chipRightRef = useRef<HTMLDivElement | null>(null);
   const rafRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -72,26 +69,15 @@ export function EnvelopeHero({ slot, startReveal, onOpenLightbox }: EnvelopeHero
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!isEnhancedActive || prefersReducedMotion || !isOpen) return;
     const cx = e.clientX;
-    const cy = e.clientY;
     if (rafRef.current !== null) return;
     rafRef.current = requestAnimationFrame(() => {
       rafRef.current = null;
       const el = wrapperRef.current;
-      if (!el) return;
+      if (!el || !cutoutRef.current) return;
       const rect = el.getBoundingClientRect();
       const nx = (cx - rect.left) / rect.width - 0.5;
-      const ny = (cy - rect.top) / rect.height - 0.5;
-
-      if (cutoutRef.current) {
-        const rot = (-nx * 3.5).toFixed(2);
-        cutoutRef.current.style.transform = `translate3d(0, -10px, 0) rotate(${rot}deg)`;
-      }
-      if (chipLeftRef.current) {
-        chipLeftRef.current.style.transform = `translate3d(${(-nx * 14).toFixed(1)}px, ${(-ny * 10).toFixed(1)}px, 0)`;
-      }
-      if (chipRightRef.current) {
-        chipRightRef.current.style.transform = `translate3d(${(nx * 16).toFixed(1)}px, ${(ny * 12).toFixed(1)}px, 0)`;
-      }
+      const rot = (-nx * 3.5).toFixed(2);
+      cutoutRef.current.style.transform = `translate3d(0, -10px, 0) rotate(${rot}deg)`;
     });
   };
 
@@ -103,8 +89,6 @@ export function EnvelopeHero({ slot, startReveal, onOpenLightbox }: EnvelopeHero
     if (cutoutRef.current && isOpen) {
       cutoutRef.current.style.transform = 'translate3d(0, 0, 0) rotate(0deg)';
     }
-    if (chipLeftRef.current) chipLeftRef.current.style.transform = 'translate3d(0, 0, 0)';
-    if (chipRightRef.current) chipRightRef.current.style.transform = 'translate3d(0, 0, 0)';
   };
 
   const paperBase = isDark ? '#1B2034' : '#FFFDF9';
@@ -112,57 +96,31 @@ export function EnvelopeHero({ slot, startReveal, onOpenLightbox }: EnvelopeHero
   const paperFoldRight = isDark ? '#161A2B' : '#EFE8DC';
   const paperFoldBottom = isDark ? '#1E243B' : '#FBF7F0';
   const paperBorder = isDark ? 'rgba(255,255,255,0.14)' : 'rgba(15,23,42,0.10)';
-  const flapFront = isDark ? '#20263D' : '#F7F2EA';
+  const flapOuterTop = isDark ? '#232942' : '#F7F2EA';
 
   return (
     <div
       ref={wrapperRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="relative mx-auto flex w-full max-w-[400px] items-end justify-center pt-28 pb-2 sm:max-w-[430px] sm:pt-32"
+      className="relative mx-auto flex w-full max-w-[400px] items-end justify-center pt-40 pb-2 sm:max-w-[420px] sm:pt-44"
     >
-      {/* Pure feathered radial-gradient studio halo (ZERO filter: blur() cost) */}
+      {/* Pure feathered radial-gradient studio halo (zero blur() cost) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-[340px]"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[360px]"
         style={{
           background:
-            'radial-gradient(ellipse 68% 62% at 50% 60%, rgba(124,58,237,0.22) 0%, rgba(6,182,212,0.12) 42%, transparent 72%)',
+            'radial-gradient(ellipse 68% 64% at 50% 58%, rgba(124,58,237,0.22) 0%, rgba(6,182,212,0.12) 42%, transparent 72%)',
         }}
       />
-
-      {/* Floating Frosted Micro-Card #1 (Pure opaque surface + CSS breathing bob paused off-screen) */}
-      <div
-        ref={chipLeftRef}
-        className="pointer-events-none absolute top-14 -left-2 z-40 hidden transition-transform duration-300 ease-out sm:block lg:-left-8"
-      >
-        <div className="glass-surface animate-chip-bob-a flex items-center gap-2 rounded-full px-3.5 py-2">
-          <Sparkles className="h-3.5 w-3.5 text-[#8B5CF6]" />
-          <span className="font-mono-tech text-[11px] font-medium text-[var(--text-primary)]">
-            Gen AI · RAG
-          </span>
-        </div>
-      </div>
-
-      {/* Floating Frosted Micro-Card #2 */}
-      <div
-        ref={chipRightRef}
-        className="pointer-events-none absolute -right-1 bottom-12 z-40 hidden transition-transform duration-300 ease-out sm:block lg:-right-6"
-      >
-        <div className="glass-surface animate-chip-bob-b flex items-center gap-2 rounded-full px-3.5 py-2">
-          <Cpu className="h-3.5 w-3.5 text-[#06B6D4]" />
-          <span className="font-mono-tech text-[11px] font-medium text-[var(--text-primary)]">
-            Edge AI · Full-Stack
-          </span>
-        </div>
-      </div>
 
       {/* Main 3D Envelope Stage */}
       <div
         className="relative w-full max-w-[356px] sm:max-w-[376px]"
         style={{ perspective: '1100px', height: '248px' }}
       >
-        {/* z-10 — Envelope Back & Luminous Colored Inner Liner */}
+        {/* z-10 — Envelope Back Wall & Luminous Inner Liner */}
         <div
           aria-hidden="true"
           className="absolute inset-0 z-10 overflow-hidden rounded-2xl border shadow-[0_26px_54px_-22px_rgba(0,0,0,0.48)]"
@@ -180,47 +138,79 @@ export function EnvelopeHero({ slot, startReveal, onOpenLightbox }: EnvelopeHero
           <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/32 to-transparent" />
         </div>
 
-        {/* Triangular 3D Top Flap (clears will-change once settled) */}
+        {/* Hinged Triangular Top Flap (wide base fixed at y=0, rounded apex points UP when open!) */}
         <motion.div
           aria-hidden="true"
           initial={false}
-          animate={{ rotateX: isOpen ? -172 : 0 }}
+          animate={{ rotateX: isOpen ? 180 : 0 }}
           transition={
             prefersReducedMotion
               ? { duration: 0.01 }
-              : { duration: 0.74, ease: [0.22, 1, 0.36, 1] }
+              : { duration: 0.72, ease: [0.22, 1, 0.36, 1] }
           }
           style={{
             transformOrigin: 'top center',
             transformStyle: 'preserve-3d',
-            zIndex: flapBehind ? 12 : 35,
+            zIndex: flapBehind ? 11 : 35,
             willChange: flapSettled ? 'auto' : 'transform',
           }}
           className="pointer-events-none absolute inset-x-0 top-0 h-[156px]"
         >
+          {/* Outer Flap Face (visible when CLOSED: wide base at hinge y=0, rounded tip DOWN at y=144) */}
           <div
-            style={{
-              backfaceVisibility: 'hidden',
-              clipPath: 'polygon(0 0, 100% 0, 50% 100%)',
-              background: `linear-gradient(180deg, ${flapFront} 0%, ${paperBase} 100%)`,
-            }}
+            style={{ backfaceVisibility: 'hidden' }}
             className="absolute inset-0"
           >
-            <div className="h-[1.5px] w-full bg-white/30" />
+            <svg viewBox="0 0 376 156" preserveAspectRatio="none" className="h-full w-full">
+              <defs>
+                <linearGradient id="env-flap-outer" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor={flapOuterTop} />
+                  <stop offset="100%" stopColor={paperBase} />
+                </linearGradient>
+              </defs>
+              <path
+                d="M0 10 Q0 0 12 0 L364 0 Q376 0 376 10 L204 138 Q188 152 172 138 Z"
+                fill="url(#env-flap-outer)"
+                stroke={paperBorder}
+                strokeWidth="1.2"
+              />
+            </svg>
           </div>
 
+          {/* Inner Flap Face (visible when OPEN: rotateX(180deg) maps bottom wide base -> hinge y=0 & rounded apex -> STRAIGHT UP!) */}
           <div
             style={{
               transform: 'rotateX(180deg)',
               backfaceVisibility: 'hidden',
-              clipPath: 'polygon(0 0, 100% 0, 50% 100%)',
-              background: 'linear-gradient(135deg, #6D28D9 0%, #0891B2 55%, #E11D48 100%)',
             }}
             className="absolute inset-0"
           >
-            <div className="absolute inset-0 bg-gradient-to-b from-white/18 via-transparent to-black/22" />
+            <svg viewBox="0 0 376 156" preserveAspectRatio="none" className="h-full w-full">
+              <defs>
+                <linearGradient id="env-flap-liner" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stopColor="#7C3AED" />
+                  <stop offset="52%" stopColor="#06B6D4" />
+                  <stop offset="100%" stopColor="#F43F5E" />
+                </linearGradient>
+              </defs>
+              {/* Outer paper rim backing */}
+              <path
+                d="M0 156 L0 146 L168 20 Q188 4 208 20 L376 146 L376 156 Z"
+                fill={paperBase}
+                stroke={paperBorder}
+                strokeWidth="1.2"
+              />
+              {/* Vibrant inner gradient liner inset cleanly */}
+              <path
+                d="M8 156 L172 28 Q188 14 204 28 L368 156 Z"
+                fill="url(#env-flap-liner)"
+              />
+              {/* Subtle fold crease shadow along hinge line (y=156 -> world y=0) */}
+              <rect x="0" y="148" width="376" height="8" fill="rgba(0,0,0,0.22)" />
+            </svg>
           </div>
 
+          {/* Wax Seal centered on closed flap tip — fades smoothly as flap opens */}
           <AnimatePresence>
             {!isOpen && (
               <motion.div
@@ -228,8 +218,8 @@ export function EnvelopeHero({ slot, startReveal, onOpenLightbox }: EnvelopeHero
                 initial={{ opacity: 0, scale: 0.72 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 1.3 }}
-                transition={{ duration: 0.25 }}
-                className="absolute bottom-[-18px] left-1/2 flex h-12 w-12 -translate-x-1/2 items-center justify-center rounded-full border border-white/40 bg-gradient-to-br from-[#FDE68A] via-[#F59E0B] to-[#D97706] shadow-md"
+                transition={{ duration: 0.24 }}
+                className="absolute bottom-[-8px] left-1/2 flex h-12 w-12 -translate-x-1/2 items-center justify-center rounded-full border border-white/40 bg-gradient-to-br from-[#FDE68A] via-[#F59E0B] to-[#D97706] shadow-md"
               >
                 <span className="font-display text-xs font-bold tracking-[-0.04em] text-[#1C1917]">
                   KU
@@ -239,10 +229,10 @@ export function EnvelopeHero({ slot, startReveal, onOpenLightbox }: EnvelopeHero
           </AnimatePresence>
         </motion.div>
 
-        {/* z-20 — Rising Baked Waist-Up Sticker Cutout (ZERO CSS drop-shadow!) */}
+        {/* z-20 — Rising Baked Waist-Up Sticker Cutout (centered, legs clipped strictly below pocket line) */}
         <div
           className="pointer-events-none absolute inset-x-0 bottom-[10px] z-20 overflow-hidden"
-          style={{ height: '390px', borderRadius: '0 0 14px 14px' }}
+          style={{ height: '420px', borderRadius: '0 0 14px 14px' }}
         >
           <button
             ref={cutoutRef}
@@ -252,13 +242,13 @@ export function EnvelopeHero({ slot, startReveal, onOpenLightbox }: EnvelopeHero
             data-cursor-label={isOpen ? 'INSPECT' : undefined}
             aria-label="Open Kanishk Upadhyay waist-up portrait in lightbox"
             style={{
-              transform: isOpen ? 'translate3d(0, 0, 0)' : 'translate3d(0, 185px, 0)',
+              transform: isOpen ? 'translate3d(0, 0, 0)' : 'translate3d(0, 190px, 0)',
               opacity: isOpen ? 1 : 0,
               transition: prefersReducedMotion
                 ? 'none'
                 : 'transform 0.56s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease',
             }}
-            className="pointer-events-auto absolute inset-x-0 bottom-[74px] mx-auto flex items-end justify-center focus-visible:outline-none"
+            className="pointer-events-auto absolute inset-x-0 bottom-[78px] mx-auto flex items-end justify-center focus-visible:outline-none"
           >
             <img
               src={slot.src ?? ''}
@@ -268,7 +258,7 @@ export function EnvelopeHero({ slot, startReveal, onOpenLightbox }: EnvelopeHero
               loading="eager"
               decoding="async"
               fetchPriority="high"
-              className="block h-auto max-h-[295px] w-auto max-w-[90%] select-none object-contain object-bottom sm:max-h-[315px]"
+              className="block h-auto max-h-[275px] w-auto max-w-[86%] select-none object-contain object-bottom sm:max-h-[290px]"
             />
           </button>
         </div>
@@ -313,6 +303,7 @@ export function EnvelopeHero({ slot, startReveal, onOpenLightbox }: EnvelopeHero
             />
           </svg>
 
+          {/* Subtle KU foil stamp on lower-right corner */}
           <div
             className={`absolute right-4 bottom-3.5 flex h-8 w-8 items-center justify-center rounded-full border transition-all duration-300 ${
               isOpen ? 'scale-100 opacity-100' : 'scale-75 opacity-0'
@@ -328,7 +319,7 @@ export function EnvelopeHero({ slot, startReveal, onOpenLightbox }: EnvelopeHero
           </div>
         </div>
 
-        {/* Tiny minimal replay button (no backdrop-filter) */}
+        {/* Tiny minimal replay button */}
         <button
           type="button"
           onClick={handleToggleReplay}

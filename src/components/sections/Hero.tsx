@@ -85,7 +85,7 @@ export function Hero({ onOpenLightbox, startReveal }: HeroProps) {
       )}
 
       <div className="relative z-10 mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:gap-10">
-        <div className="lg:col-span-7">
+        <div className="flex flex-col items-start text-left lg:col-span-7">
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={startReveal ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
@@ -98,10 +98,10 @@ export function Hero({ onOpenLightbox, startReveal }: HeroProps) {
             </span>
           </motion.div>
 
-          {/* Isolated Hero h1 wrapper for Invert Circle */}
-          <div data-cursor="invert" className="isolate inline-block select-none">
-            <h1 className="font-display text-[clamp(3rem,7.5vw,6.2rem)] font-bold leading-[0.95] tracking-[-0.035em] text-[var(--text-primary)]">
-              <span className="block overflow-hidden pb-1">
+          {/* Strictly left-aligned Hero h1 with generous line-height & padding so 'y' descenders never clip */}
+          <div data-cursor="invert" className="isolate block w-full select-none text-left">
+            <h1 className="font-display text-left text-[clamp(3rem,7.2vw,6.1rem)] font-bold leading-[1.12] tracking-[-0.035em] text-[var(--text-primary)]">
+              <span className="-mb-[0.14em] block overflow-hidden pb-[0.18em]">
                 <motion.span
                   className="block"
                   initial={{ y: '105%' }}
@@ -111,9 +111,9 @@ export function Hero({ onOpenLightbox, startReveal }: HeroProps) {
                   {PROFILE.firstName}
                 </motion.span>
               </span>
-              <span className="block overflow-hidden pb-2">
+              <span className="block overflow-hidden pb-[0.22em]">
                 <motion.span
-                  className="block bg-gradient-to-r from-[#7C3AED] via-[#06B6D4] to-[#F43F5E] bg-clip-text text-transparent"
+                  className="inline-block bg-gradient-to-r from-[#7C3AED] via-[#06B6D4] to-[#F43F5E] bg-clip-text pb-[0.16em] text-transparent"
                   initial={{ y: '105%' }}
                   animate={startReveal ? { y: '0%' } : { y: '105%' }}
                   transition={{ duration: 0.62, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
@@ -128,7 +128,7 @@ export function Hero({ onOpenLightbox, startReveal }: HeroProps) {
             initial={{ opacity: 0, y: 12 }}
             animate={startReveal ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
             transition={{ duration: 0.48, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-6 max-w-xl text-base leading-relaxed text-[var(--text-secondary)] sm:text-[17px]"
+            className="mt-3 max-w-xl text-left text-base leading-relaxed text-[var(--text-secondary)] sm:text-[17px]"
           >
             {PROFILE.subtitle}
           </motion.p>
