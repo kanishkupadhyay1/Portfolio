@@ -6,7 +6,6 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { useMotionValue } from 'framer-motion';
 import {
   CursorContext,
   type CursorPreference,
@@ -43,16 +42,15 @@ export function CursorProvider({ children }: { children: ReactNode }) {
   const [burstEvents, setBurstEvents] = useState<Array<{ id: number; x: number; y: number }>>([]);
   const burstIdRef = useRef(0);
 
-  const pointerX = useMotionValue(-200);
-  const pointerY = useMotionValue(-200);
+  // Plain mutable refs — zero React re-renders and zero Framer spring overhead per pointermove
+  const pointerPosRef = useRef({ x: -200, y: -200, active: false });
+  const pointerListenersRef = useRef<Set<() => void>>(new Set());
 
   useEffect(() => {
     const rmQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     const coarseQuery = window.matchMedia('(pointer: coarse)');
-
     const onRmChange = (e: MediaQueryListEvent) => setPrefersReducedMotion(e.matches);
     const onCoarseChange = (e: MediaQueryListEvent) => setIsCoarsePointer(e.matches);
-
     rmQuery.addEventListener('change', onRmChange);
     coarseQuery.addEventListener('change', onCoarseChange);
     return () => {
@@ -71,9 +69,7 @@ export function CursorProvider({ children }: { children: ReactNode }) {
     } else {
       root.classList.remove('studio-cursor-active');
     }
-    return () => {
-      root.classList.remove('studio-cursor-active');
-    };
+    return () => root.classList.remove('studio-cursor-active');
   }, [isEnhancedActive]);
 
   const setPreference = useCallback((pref: CursorPreference) => {
@@ -104,15 +100,21 @@ export function CursorProvider({ children }: { children: ReactNode }) {
     (x: number, y: number) => {
       if (prefersReducedMotion) return;
       const id = ++burstIdRef.current;
-      setBurstEvents((prev) => [...prev.slice(-2), { id, x, y }]);
+      setBurstEvents((prev) => [...prev.slice(-1), { id, x, y }]);
       window.setTimeout(() => {
         setBurstEvents((prev) => prev.filter((item) => item.id !== id));
-      }, 650);
+      }, 600);
     },
     [prefersReducedMotion]
   );
 
-  // Zero-re-render pointer tracking + declarative data-cursor attribute resolution
+  const subscribePointer = useCallback((fn: () => void) => {
+    pointerListenersRef.current.add(fn);
+    return () => {
+      pointerListenersRef.current.delete(fn);
+    };
+  }, []);
+
   useEffect(() => {
     if (!isEnhancedActive) return;
 
@@ -127,7 +129,6 @@ export function CursorProvider({ children }: { children: ReactNode }) {
         return;
       }
 
-      // Check compact pill controls (e.g., FIRE / SMOKE) — outlines cleanly without obscuring text
       const pillEl = target.closest<HTMLElement>('[data-cursor="pill"]');
       if (pillEl) {
         const rect = pillEl.getBoundingClientRect();
@@ -150,29 +151,21 @@ export function CursorProvider({ children }: { children: ReactNode }) {
         return;
       }
 
-      // Check crosshair zone first
-      const crosshairEl = target.closest<HTMLElement>('[data-cursor="crosshair"]');
-      if (crosshairEl) {
+      if (target.closest('[data-cursor="crosshair"]')) {
         if (currentTargetKey !== 'crosshair') {
           currentTargetKey = 'crosshair';
-          setVisualState({
-            variant: 'crosshair',
-            label: '',
-            tooltip: '',
-            snapBounds: null,
-          });
+          setVisualState({ variant: 'crosshair', label: '', tooltip: '', snapBounds: null });
         }
         return;
       }
 
-      // Check magnifier zone
       const magEl = target.closest<HTMLElement>('[data-cursor="magnifier"]');
       if (magEl) {
         if (currentTargetKey !== 'magnifier') {
           currentTargetKey = 'magnifier';
           setVisualState({
             variant: 'magnifier',
-            label: magEl.dataset.cursorLabel || 'INSPECT',
+            label: magEl.dataset.cursorLabel || 'ZOOM',
             tooltip: '',
             snapBounds: null,
           });
@@ -180,26 +173,18 @@ export function CursorProvider({ children }: { children: ReactNode }) {
         return;
       }
 
-      // Check invert circle (strictly Hero display name)
-      const invertEl = target.closest<HTMLElement>('[data-cursor="invert"]');
-      if (invertEl) {
+      if (target.closest('[data-cursor="invert"]')) {
         if (currentTargetKey !== 'invert') {
           currentTargetKey = 'invert';
-          setVisualState({
-            variant: 'invert',
-            label: '',
-            tooltip: '',
-            snapBounds: null,
-          });
+          setVisualState({ variant: 'invert', label: '', tooltip: '', snapBounds: null });
         }
         return;
       }
 
-      // Check snap-to-button targets
       const snapEl = target.closest<HTMLElement>('[data-cursor="snap"]');
       if (snapEl) {
         const rect = snapEl.getBoundingClientRect();
-        const computedRadius = parseFloat(getComputedStyle(snapEl).borderRadius) || 999;
+        const radius = parseFloat(getComputedStyle(snapEl).borderRadius) || 999;
         const key = `snap:${Math.round(rect.left)}:${Math.round(rect.top)}:${Math.round(rect.width)}`;
         if (currentTargetKey !== key) {
           currentTargetKey = key;
@@ -212,75 +197,47 @@ export function CursorProvider({ children }: { children: ReactNode }) {
               y: rect.top + rect.height / 2,
               width: rect.width + 8,
               height: rect.height + 8,
-              borderRadius: Math.min(computedRadius + 4, 999),
+              borderRadius: Math.min(radius + 4, 999),
             },
           });
         }
         return;
       }
 
-      // Check label pill (Featured Bento cards)
       const labelEl = target.closest<HTMLElement>('[data-cursor-label]');
       if (labelEl) {
         const lbl = labelEl.dataset.cursorLabel || '';
         const key = `label:${lbl}`;
         if (currentTargetKey !== key) {
           currentTargetKey = key;
-          setVisualState({
-            variant: 'label',
-            label: lbl,
-            tooltip: '',
-            snapBounds: null,
-          });
+          setVisualState({ variant: 'label', label: lbl, tooltip: '', snapBounds: null });
         }
         return;
       }
 
-      // Check tooltip pill (tech icons / metric chips)
       const tooltipEl = target.closest<HTMLElement>('[data-cursor-tooltip]');
       if (tooltipEl) {
         const tip = tooltipEl.dataset.cursorTooltip || '';
         const key = `tip:${tip}`;
         if (currentTargetKey !== key) {
           currentTargetKey = key;
-          setVisualState({
-            variant: 'link',
-            label: '',
-            tooltip: tip,
-            snapBounds: null,
-          });
+          setVisualState({ variant: 'link', label: '', tooltip: tip, snapBounds: null });
         }
         return;
       }
 
-      // Check links / buttons for subtle hover grow
-      const linkEl = target.closest<HTMLElement>('a, button, [data-cursor="link"]');
-      if (linkEl) {
+      if (target.closest('a, button, [data-cursor="link"]')) {
         if (currentTargetKey !== 'link') {
           currentTargetKey = 'link';
-          setVisualState({
-            variant: 'link',
-            label: '',
-            tooltip: '',
-            snapBounds: null,
-          });
+          setVisualState({ variant: 'link', label: '', tooltip: '', snapBounds: null });
         }
         return;
       }
 
-      // Check text selection areas
-      const textEl = target.closest<HTMLElement>(
-        'p, code, pre, input, textarea, [data-cursor="text"]'
-      );
-      if (textEl) {
+      if (target.closest('p, code, pre, input, textarea, [data-cursor="text"]')) {
         if (currentTargetKey !== 'text') {
           currentTargetKey = 'text';
-          setVisualState({
-            variant: 'text',
-            label: '',
-            tooltip: '',
-            snapBounds: null,
-          });
+          setVisualState({ variant: 'text', label: '', tooltip: '', snapBounds: null });
         }
         return;
       }
@@ -293,12 +250,16 @@ export function CursorProvider({ children }: { children: ReactNode }) {
 
     const onPointerMove = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse') return;
-      pointerX.set(e.clientX);
-      pointerY.set(e.clientY);
+      pointerPosRef.current.x = e.clientX;
+      pointerPosRef.current.y = e.clientY;
+      pointerPosRef.current.active = true;
+      pointerListenersRef.current.forEach((fn) => fn());
       resolveTarget(e.target);
     };
 
     const onPointerLeave = () => {
+      pointerPosRef.current.active = false;
+      pointerListenersRef.current.forEach((fn) => fn());
       currentTargetKey = 'hidden';
       setVisualState({ ...DEFAULT_VISUAL, variant: 'hidden' });
     };
@@ -309,7 +270,7 @@ export function CursorProvider({ children }: { children: ReactNode }) {
       window.removeEventListener('pointermove', onPointerMove);
       document.removeEventListener('mouseleave', onPointerLeave);
     };
-  }, [isEnhancedActive, pointerX, pointerY]);
+  }, [isEnhancedActive]);
 
   const value = useMemo(
     () => ({
@@ -319,8 +280,8 @@ export function CursorProvider({ children }: { children: ReactNode }) {
       isEnhancedActive,
       prefersReducedMotion,
       isCoarsePointer,
-      pointerX,
-      pointerY,
+      pointerPosRef,
+      subscribePointer,
       visual,
       setVisual,
       resetVisual,
@@ -334,8 +295,7 @@ export function CursorProvider({ children }: { children: ReactNode }) {
       isEnhancedActive,
       prefersReducedMotion,
       isCoarsePointer,
-      pointerX,
-      pointerY,
+      subscribePointer,
       visual,
       setVisual,
       resetVisual,

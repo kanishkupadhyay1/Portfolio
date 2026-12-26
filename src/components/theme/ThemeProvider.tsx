@@ -29,10 +29,12 @@ type DocumentWithVT = Document & {
 };
 
 const STORAGE_KEY = 'ku-portfolio-theme';
-const RIPPLE_DURATION_MS = 740;
-const ECHO_DURATION_MS = 720;
-const ECHO_DELAY_MS = 90;
+const RIPPLE_DURATION_MS = 620;
+const ECHO_DURATION_MS = 620;
+const ECHO_DELAY_MS = 80;
 const WATER_EASING = 'cubic-bezier(0.22, 1, 0.36, 1)';
+// Fixed GPU-friendly texture box scaled via scale3d (avoids 3800×3800px RGBA allocation!)
+const RING_BASE_SIZE = 1024;
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
@@ -68,16 +70,13 @@ function getOriginCoords(event?: ReactMouseEvent<HTMLButtonElement>) {
       y: rect.top + rect.height / 2,
     };
   }
-  return {
-    x: window.innerWidth / 2,
-    y: window.innerHeight / 2,
-  };
+  return { x: window.innerWidth / 2, y: window.innerHeight / 2 };
 }
 
-function createWaterOverlayNodes(x: number, y: number, maxRadius: number, nextTheme: ThemeMode) {
-  const diameter = Math.ceil(maxRadius * 2);
-  const left = x - maxRadius;
-  const top = y - maxRadius;
+function createWaterOverlayNodes(x: number, y: number, nextTheme: ThemeMode) {
+  const half = RING_BASE_SIZE / 2;
+  const left = x - half;
+  const top = y - half;
 
   const wrapper = document.createElement('div');
   wrapper.setAttribute('aria-hidden', 'true');
@@ -92,8 +91,8 @@ function createWaterOverlayNodes(x: number, y: number, maxRadius: number, nextTh
   crest.style.position = 'fixed';
   crest.style.left = `${left}px`;
   crest.style.top = `${top}px`;
-  crest.style.width = `${diameter}px`;
-  crest.style.height = `${diameter}px`;
+  crest.style.width = `${RING_BASE_SIZE}px`;
+  crest.style.height = `${RING_BASE_SIZE}px`;
   crest.style.borderRadius = '9999px';
   crest.style.pointerEvents = 'none';
   crest.style.transformOrigin = 'center center';
@@ -107,8 +106,8 @@ function createWaterOverlayNodes(x: number, y: number, maxRadius: number, nextTh
   echo.style.position = 'fixed';
   echo.style.left = `${left}px`;
   echo.style.top = `${top}px`;
-  echo.style.width = `${diameter}px`;
-  echo.style.height = `${diameter}px`;
+  echo.style.width = `${RING_BASE_SIZE}px`;
+  echo.style.height = `${RING_BASE_SIZE}px`;
   echo.style.borderRadius = '9999px';
   echo.style.pointerEvents = 'none';
   echo.style.transformOrigin = 'center center';
@@ -133,7 +132,6 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const activeTransitionRef = useRef<ViewTransitionLike | null>(null);
   const activeOverlayRef = useRef<HTMLDivElement | null>(null);
 
-  // Sync initial attribute/class on mount
   useEffect(() => {
     applyThemeToDom(theme);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -164,46 +162,40 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
         Math.max(x, window.innerWidth - x),
         Math.max(y, window.innerHeight - y)
       );
+      const endScale = (maxRadius * 2) / RING_BASE_SIZE;
 
-      // Graceful fallback when View Transitions API is unavailable
       if (typeof doc.startViewTransition !== 'function') {
         applyThemeToDom(next);
         setThemeState(next);
-
-        const overlay = createWaterOverlayNodes(x, y, maxRadius, next);
+        const overlay = createWaterOverlayNodes(x, y, next);
         const crest = overlay.querySelector<HTMLElement>('.theme-water-crest');
         const echo = overlay.querySelector<HTMLElement>('.theme-water-echo');
         document.body.appendChild(overlay);
-
         crest?.animate(
           [
-            { transform: 'scale(0.01)', opacity: 0.92 },
-            { transform: 'scale(1)', opacity: 0 },
+            { transform: 'scale3d(0.02, 0.02, 1)', opacity: 0.92 },
+            { transform: `scale3d(${endScale}, ${endScale}, 1)`, opacity: 0 },
           ],
-          { duration: 520, easing: WATER_EASING, fill: 'forwards' }
+          { duration: 480, easing: WATER_EASING, fill: 'forwards' }
         );
         const echoAnim = echo?.animate(
           [
-            { transform: 'scale(0.01)', opacity: 0.45 },
-            { transform: 'scale(0.9)', opacity: 0 },
+            { transform: 'scale3d(0.02, 0.02, 1)', opacity: 0.45 },
+            { transform: `scale3d(${endScale * 0.9}, ${endScale * 0.9}, 1)`, opacity: 0 },
           ],
-          { duration: 520, delay: 70, easing: WATER_EASING, fill: 'forwards' }
+          { duration: 480, delay: 60, easing: WATER_EASING, fill: 'forwards' }
         );
         const cleanup = () => overlay.remove();
-        if (echoAnim) {
-          echoAnim.onfinish = cleanup;
-        } else {
-          window.setTimeout(cleanup, 620);
-        }
+        if (echoAnim) echoAnim.onfinish = cleanup;
+        else window.setTimeout(cleanup, 560);
         return;
       }
 
-      // Rapid-click safety: cancel any running ripple cleanly before starting the new one
       if (activeTransitionRef.current) {
         try {
           activeTransitionRef.current.skipTransition();
         } catch {
-          // Ignore already-finished transition
+          // Ignore already finished
         }
       }
       if (activeOverlayRef.current) {
@@ -217,13 +209,11 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       let myOverlay: HTMLDivElement | null = null;
 
       const transition = doc.startViewTransition(() => {
-        // Synchronous DOM + React state + canvas redraw inside the captured new frame
         flushSync(() => {
           applyThemeToDom(next);
           setThemeState(next);
         });
-
-        myOverlay = createWaterOverlayNodes(x, y, maxRadius, next);
+        myOverlay = createWaterOverlayNodes(x, y, next);
         document.body.appendChild(myOverlay);
         activeOverlayRef.current = myOverlay;
       });
@@ -232,7 +222,6 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
       transition.ready
         .then(() => {
-          // Expanding live circular reveal of the incoming theme
           root.animate(
             {
               clipPath: [
@@ -248,11 +237,10 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
             }
           );
 
-          // Leading glossy water-bubble meniscus crest
           root.animate(
             {
-              transform: ['scale(0.01)', 'scale(1)'],
-              opacity: [0.96, 0.88, 0.72, 0],
+              transform: ['scale3d(0.02, 0.02, 1)', `scale3d(${endScale}, ${endScale}, 1)`],
+              opacity: [0.95, 0.85, 0.65, 0],
             },
             {
               duration: RIPPLE_DURATION_MS,
@@ -262,11 +250,10 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
             }
           );
 
-          // Trailing secondary concentric echo ripple wave
           root.animate(
             {
-              transform: ['scale(0.01)', 'scale(0.92)'],
-              opacity: [0, 0.48, 0.32, 0],
+              transform: ['scale3d(0.02, 0.02, 1)', `scale3d(${endScale * 0.92}, ${endScale * 0.92}, 1)`],
+              opacity: [0, 0.46, 0.3, 0],
             },
             {
               duration: ECHO_DURATION_MS,
@@ -278,7 +265,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
           );
         })
         .catch(() => {
-          // Ignore aborted transition ready promise
+          // Ignore aborted ready promise
         });
 
       transition.finished.finally(() => {

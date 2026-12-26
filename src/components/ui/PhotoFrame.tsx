@@ -60,7 +60,7 @@ export function PhotoLightbox({ slot, onClose }: PhotoLightboxProps) {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.22 }}
           onClick={onClose}
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4 backdrop-blur-xl sm:p-8"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/82 p-4 backdrop-blur-sm sm:p-8"
         >
           <motion.div
             initial={{ opacity: 0, scale: 0.96, y: 12 }}

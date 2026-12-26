@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Lenis from 'lenis';
 import { MotionConfig } from 'framer-motion';
 import { ThemeProvider } from './components/theme/ThemeProvider';
@@ -23,34 +23,42 @@ export default function App() {
   const [activeProject, setActiveProject] = useState<ProjectItem | null>(null);
   const [activeLightbox, setActiveLightbox] = useState<PhotoSlot | null>(null);
   const [heroReady, setHeroReady] = useState(false);
+  const lenisRef = useRef<Lenis | null>(null);
 
   const handlePreloaderComplete = useCallback(() => {
     setHeroReady(true);
   }, []);
 
-  // Initialize Lenis smooth scrolling (disabled under prefers-reduced-motion)
+  // Single crisp Lenis instance with autoRaf: true (no duplicate manual RAF loop!)
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) return;
 
     const lenis = new Lenis({
-      duration: 1.08,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      autoRaf: true,
+      lerp: 0.14,
+      wheelMultiplier: 1,
       smoothWheel: true,
+      syncTouch: false,
     });
-
-    let rafId = 0;
-    const raf = (time: number) => {
-      lenis.raf(time);
-      rafId = requestAnimationFrame(raf);
-    };
-    rafId = requestAnimationFrame(raf);
+    lenisRef.current = lenis;
 
     return () => {
-      cancelAnimationFrame(rafId);
       lenis.destroy();
+      lenisRef.current = null;
     };
   }, []);
+
+  // Pause Lenis while modals/drawers are open
+  useEffect(() => {
+    const lenis = lenisRef.current;
+    if (!lenis) return;
+    if (activeProject || activeLightbox) {
+      lenis.stop();
+    } else {
+      lenis.start();
+    }
+  }, [activeProject, activeLightbox]);
 
   return (
     <MotionConfig reducedMotion="user">
@@ -63,19 +71,15 @@ export default function App() {
             Skip to projects
           </a>
 
-          {/* Chromatic ambient mesh backdrop (rich in both Light & Dark modes) */}
+          {/* Static pure multi-stop radial-gradient ambient mesh (zero blur(), zero SVG grain!) */}
           <div className="chromatic-mesh-bg" aria-hidden="true" />
 
-          {/* Subtle tactile film-grain overlay */}
-          <div className="film-grain" aria-hidden="true" />
-
-          {/* Fast architectural preloader */}
+          {/* Fast pure-transform preloader (unmounts cleanly after wipe) */}
           <Preloader onComplete={handlePreloaderComplete} />
 
-          {/* Theme-aware context-aware custom cursor */}
+          {/* Single unified sleeping-RAF custom cursor */}
           <CustomCursor />
 
-          {/* Floating glass navbar with Sun/Moon theme toggle */}
           <Navbar />
 
           <main className="relative z-10">
@@ -86,6 +90,7 @@ export default function App() {
               selectedSkills={selectedSkills}
               onClearSkills={() => setSelectedSkills([])}
               onSelectProject={setActiveProject}
+              onLayoutChange={() => lenisRef.current?.resize()}
             />
             <StackExplorer
               selectedSkills={selectedSkills}
@@ -96,10 +101,7 @@ export default function App() {
 
           <ContactFooter />
 
-          {/* Slide-over Case Study Drawer */}
           <ProjectDrawer project={activeProject} onClose={() => setActiveProject(null)} />
-
-          {/* Photo / Sticker Lightbox with Magnifier lens */}
           <PhotoLightbox slot={activeLightbox} onClose={() => setActiveLightbox(null)} />
         </CursorProvider>
       </ThemeProvider>

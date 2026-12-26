@@ -11,25 +11,25 @@ interface ArchiveAndAchievementsProps {
 const ACHIEVEMENT_STYLE = {
   cgpa: {
     icon: GraduationCap,
-    glow: 'from-[#0EA5E9]/25 via-[#6366F1]/10 to-transparent',
+    glow: 'radial-gradient(220px circle at 92% 8%, rgba(14,165,233,0.2), transparent 65%)',
     iconBg: 'bg-gradient-to-br from-[#0EA5E9] to-[#6366F1] text-white',
     border: 'hover:border-[#0EA5E9]/50',
   },
   leetcode: {
     icon: Code2,
-    glow: 'from-[#F59E0B]/25 via-[#EA580C]/10 to-transparent',
+    glow: 'radial-gradient(220px circle at 92% 8%, rgba(245,158,11,0.22), transparent 65%)',
     iconBg: 'bg-gradient-to-br from-[#F59E0B] to-[#EA580C] text-white',
     border: 'hover:border-[#F59E0B]/50',
   },
   sih: {
     icon: Zap,
-    glow: 'from-[#8B5CF6]/25 via-[#06B6D4]/10 to-transparent',
+    glow: 'radial-gradient(220px circle at 92% 8%, rgba(139,92,246,0.22), transparent 65%)',
     iconBg: 'bg-gradient-to-br from-[#8B5CF6] to-[#06B6D4] text-white',
     border: 'hover:border-[#8B5CF6]/50',
   },
   techknow: {
     icon: Trophy,
-    glow: 'from-[#10B981]/25 via-[#FBBF24]/12 to-transparent',
+    glow: 'radial-gradient(220px circle at 92% 8%, rgba(16,185,129,0.22), transparent 65%)',
     iconBg: 'bg-gradient-to-br from-[#10B981] to-[#F59E0B] text-white',
     border: 'hover:border-[#10B981]/50',
   },
@@ -114,7 +114,8 @@ export function ArchiveAndAchievements({ selectedSkills }: ArchiveAndAchievement
               >
                 <div
                   aria-hidden="true"
-                  className={`pointer-events-none absolute -top-10 -right-10 h-32 w-32 rounded-full bg-gradient-to-br ${style.glow} blur-2xl`}
+                  className="pointer-events-none absolute inset-0"
+                  style={{ background: style.glow }}
                 />
 
                 <div className="relative z-10 flex h-full flex-col justify-between">

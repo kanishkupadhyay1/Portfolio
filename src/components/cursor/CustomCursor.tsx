@@ -1,24 +1,87 @@
 import { useEffect, useRef } from 'react';
-import { motion, useSpring, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useCursorMode } from './useCursorMode';
 import { useTheme } from '../theme/ThemeProvider';
 
 const BURST_ANGLES = [0, 45, 90, 135, 180, 225, 270, 315];
 
+/**
+ * Ultra-light Custom Cursor:
+ * - Single unified sleeping RAF loop for Dot + Ring + Invert + Tooltip (zero idle CPU!)
+ * - Pure transform: translate3d(...) — never animates top/left/width/height on pointermove
+ * - mix-blend-mode: difference ONLY mounted while hovering Hero <h1> display name
+ * - Click Ripple capped to max 2 concurrent CSS @keyframes spans (self-removed on animationend)
+ */
 export function CustomCursor() {
-  const { isEnhancedActive, pointerX, pointerY, visual, burstEvents } = useCursorMode();
+  const { isEnhancedActive, pointerPosRef, subscribePointer, visual, burstEvents } =
+    useCursorMode();
   const { theme } = useTheme();
-  const rippleLayerRef = useRef<HTMLDivElement | null>(null);
-
   const isLight = theme === 'light';
 
-  // Damped spring physics for the lag ring
-  const ringX = useSpring(pointerX, { stiffness: 280, damping: 28, mass: 0.45 });
-  const ringY = useSpring(pointerY, { stiffness: 280, damping: 28, mass: 0.45 });
-  const tooltipX = useSpring(pointerX, { stiffness: 320, damping: 32, mass: 0.4 });
-  const tooltipY = useSpring(pointerY, { stiffness: 320, damping: 32, mass: 0.4 });
+  const dotRef = useRef<HTMLDivElement | null>(null);
+  const ringRef = useRef<HTMLDivElement | null>(null);
+  const invertRef = useRef<HTMLDivElement | null>(null);
+  const tooltipRef = useRef<HTMLDivElement | null>(null);
+  const rippleLayerRef = useRef<HTMLDivElement | null>(null);
+  const visualRef = useRef(visual);
+  visualRef.current = visual;
 
-  // Single restrained Click Ripple (max 450ms) imperatively mounted to avoid re-renders
+  // Single unified sleeping RAF loop tracking pointer with damped lerp
+  useEffect(() => {
+    if (!isEnhancedActive) return;
+
+    let rafId: number | null = null;
+    let rx = pointerPosRef.current.x;
+    let ry = pointerPosRef.current.y;
+
+    const tick = () => {
+      const target = pointerPosRef.current;
+      const v = visualRef.current;
+      const snapTarget =
+        (v.variant === 'snap' || v.variant === 'pill') && v.snapBounds ? v.snapBounds : null;
+
+      const tx = snapTarget ? snapTarget.x : target.x;
+      const ty = snapTarget ? snapTarget.y : target.y;
+
+      rx += (tx - rx) * 0.22;
+      ry += (ty - ry) * 0.22;
+
+      if (dotRef.current) {
+        dotRef.current.style.transform = `translate3d(${target.x}px, ${target.y}px, 0) translate(-50%, -50%)`;
+      }
+      if (ringRef.current) {
+        ringRef.current.style.transform = `translate3d(${rx}px, ${ry}px, 0) translate(-50%, -50%)`;
+      }
+      if (invertRef.current) {
+        invertRef.current.style.transform = `translate3d(${rx}px, ${ry}px, 0) translate(-50%, -50%)`;
+      }
+      if (tooltipRef.current) {
+        tooltipRef.current.style.transform = `translate3d(${rx + 18}px, ${ry + 18}px, 0)`;
+      }
+
+      if (Math.abs(tx - rx) > 0.15 || Math.abs(ty - ry) > 0.15) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        rafId = null;
+      }
+    };
+
+    const wake = () => {
+      if (rafId === null) {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    const unsub = subscribePointer(wake);
+    wake();
+
+    return () => {
+      unsub();
+      if (rafId !== null) cancelAnimationFrame(rafId);
+    };
+  }, [isEnhancedActive, pointerPosRef, subscribePointer, visual.variant, visual.snapBounds]);
+
+  // Capped max 2 concurrent CSS @keyframes click ripple spans
   useEffect(() => {
     if (!isEnhancedActive) return;
 
@@ -27,7 +90,12 @@ export function CustomCursor() {
       const container = rippleLayerRef.current;
       if (!container) return;
 
+      while (container.childElementCount >= 2) {
+        container.firstElementChild?.remove();
+      }
+
       const ripple = document.createElement('span');
+      ripple.className = 'animate-click-ripple';
       ripple.style.position = 'fixed';
       ripple.style.left = `${e.clientX}px`;
       ripple.style.top = `${e.clientY}px`;
@@ -36,21 +104,10 @@ export function CustomCursor() {
       ripple.style.borderRadius = '999px';
       ripple.style.border = isLight
         ? '1.5px solid rgba(124, 58, 237, 0.72)'
-        : '1.5px solid rgba(139, 92, 246, 0.78)';
-      ripple.style.transform = 'translate(-50%, -50%) scale(0.6)';
-      ripple.style.opacity = '0.9';
+        : '1.5px solid rgba(139, 92, 246, 0.8)';
       ripple.style.pointerEvents = 'none';
-      ripple.style.transition =
-        'transform 420ms cubic-bezier(0.16, 1, 0.3, 1), opacity 420ms ease-out';
-
+      ripple.addEventListener('animationend', () => ripple.remove(), { once: true });
       container.appendChild(ripple);
-      requestAnimationFrame(() => {
-        ripple.style.transform = 'translate(-50%, -50%) scale(3.4)';
-        ripple.style.opacity = '0';
-      });
-      window.setTimeout(() => {
-        ripple.remove();
-      }, 450);
     };
 
     window.addEventListener('pointerdown', onPointerDown, { passive: true });
@@ -72,14 +129,14 @@ export function CustomCursor() {
           >
             <motion.span
               initial={{ scale: 0.4, opacity: 0.9 }}
-              animate={{ scale: 2.3, opacity: 0 }}
+              animate={{ scale: 2.2, opacity: 0 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
               className="block h-10 w-10 rounded-full border-2 border-[#10B981]"
             />
             {BURST_ANGLES.map((deg, idx) => {
               const rad = (deg * Math.PI) / 180;
-              const dist = idx % 2 === 0 ? 48 : 34;
+              const dist = idx % 2 === 0 ? 44 : 32;
               const color =
                 idx % 4 === 0
                   ? '#8B5CF6'
@@ -98,7 +155,7 @@ export function CustomCursor() {
                     scale: 0.4,
                     opacity: 0,
                   }}
-                  transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                  transition={{ duration: 0.46, ease: [0.16, 1, 0.3, 1] }}
                   style={{
                     position: 'absolute',
                     left: '50%',
@@ -136,10 +193,36 @@ export function CustomCursor() {
   const isLink = visual.variant === 'link';
 
   const baseRingColor = isLight ? 'rgba(15, 23, 42, 0.34)' : 'rgba(248, 250, 252, 0.42)';
-  const activeRingColor = isLight ? 'rgba(124, 58, 237, 0.78)' : 'rgba(139, 92, 246, 0.82)';
-  const labelBg = isLight ? 'rgba(15, 23, 42, 0.92)' : 'rgba(139, 92, 246, 0.94)';
+  const activeRingColor = isLight ? 'rgba(124, 58, 237, 0.8)' : 'rgba(139, 92, 246, 0.84)';
+  const labelBg = isLight ? 'rgba(15, 23, 42, 0.94)' : 'rgba(139, 92, 246, 0.95)';
   const labelText = isLight ? '#FAF7F2' : '#FFFFFF';
   const dotColor = isLight ? '#0F172A' : '#F8FAFC';
+
+  const ringW =
+    (isSnap || isPill) && visual.snapBounds
+      ? visual.snapBounds.width
+      : isLabel
+        ? 108
+        : isMagnifier
+          ? 52
+          : isCrosshair
+            ? 24
+            : isLink
+              ? 44
+              : 34;
+
+  const ringH =
+    (isSnap || isPill) && visual.snapBounds
+      ? visual.snapBounds.height
+      : isLabel
+        ? 32
+        : isMagnifier
+          ? 52
+          : isCrosshair
+            ? 24
+            : isLink
+              ? 44
+              : 34;
 
   return (
     <>
@@ -151,137 +234,69 @@ export function CustomCursor() {
 
       {renderBursts}
 
-      {/* Invert Circle (strictly on giant Hero display name) */}
-      <motion.div
-        aria-hidden="true"
-        className="studio-cursor-layer pointer-events-none fixed top-0 left-0 z-[119] rounded-full bg-white"
-        style={{
-          x: ringX,
-          y: ringY,
-          translateX: '-50%',
-          translateY: '-50%',
-          mixBlendMode: 'difference',
-        }}
-        animate={{
-          width: isInvert ? 96 : 0,
-          height: isInvert ? 96 : 0,
-          opacity: isInvert && !isHidden ? 1 : 0,
-        }}
-        transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-      />
+      {/* Mount mix-blend-mode: difference strictly while hovering Hero <h1> */}
+      {isInvert && !isHidden && (
+        <div ref={invertRef} aria-hidden="true" className="studio-cursor-layer hero-invert-circle" />
+      )}
 
-      {/* Outer Lag Ring / Snap Lock / Pill Outline / View Label */}
-      <motion.div
+      {/* Outer Ring / Snap Lock / Pill Outline / Label */}
+      <div
+        ref={ringRef}
         aria-hidden="true"
-        className="studio-cursor-layer pointer-events-none fixed top-0 left-0 z-[120] flex items-center justify-center"
+        className="studio-cursor-layer pointer-events-none fixed top-0 left-0 z-[120] flex items-center justify-center transition-[opacity,width,height,background-color,border-color] duration-150 ease-out"
         style={{
-          x: (isSnap || isPill) && visual.snapBounds ? visual.snapBounds.x : ringX,
-          y: (isSnap || isPill) && visual.snapBounds ? visual.snapBounds.y : ringY,
-          translateX: '-50%',
-          translateY: '-50%',
-        }}
-        animate={{
+          transform: 'translate3d(-200px, -200px, 0) translate(-50%, -50%)',
+          willChange: 'transform',
           opacity: isHidden || isInvert || isText ? 0 : 1,
-          width:
-            (isSnap || isPill) && visual.snapBounds
-              ? visual.snapBounds.width
-              : isLabel
-                ? 112
-                : isMagnifier
-                  ? 54
-                  : isCrosshair
-                    ? 24
-                    : isLink
-                      ? 46
-                      : 34,
-          height:
-            (isSnap || isPill) && visual.snapBounds
-              ? visual.snapBounds.height
-              : isLabel
-                ? 34
-                : isMagnifier
-                  ? 54
-                  : isCrosshair
-                    ? 24
-                    : isLink
-                      ? 46
-                      : 34,
+          width: ringW,
+          height: ringH,
           borderRadius:
             (isSnap || isPill) && visual.snapBounds ? visual.snapBounds.borderRadius : 999,
           backgroundColor: isLabel
             ? labelBg
             : isMagnifier
               ? isLight
-                ? 'rgba(255, 255, 255, 0.7)'
-                : 'rgba(19, 24, 38, 0.58)'
-              : isSnap
-                ? isLight
-                  ? 'rgba(124, 58, 237, 0.06)'
-                  : 'rgba(139, 92, 246, 0.08)'
-                : 'rgba(0, 0, 0, 0)',
-          borderColor: isPill
-            ? isLight
-              ? 'rgba(124, 58, 237, 0.65)'
-              : 'rgba(248, 250, 252, 0.55)'
-            : isSnap
+                ? 'rgba(255,255,255,0.88)'
+                : 'rgba(18,22,36,0.88)'
+              : 'transparent',
+          border: `${isPill ? 1.5 : 1}px solid ${
+            isPill
               ? activeRingColor
-              : isCrosshair
-                ? 'rgba(16, 185, 129, 0.9)'
-                : isLink
-                  ? activeRingColor
-                  : isLabel
-                    ? 'rgba(255, 255, 255, 0.25)'
-                    : baseRingColor,
-          borderWidth: isPill ? 1.5 : 1,
-          borderStyle: 'solid',
-          backdropFilter: isLabel || isMagnifier ? 'blur(10px)' : 'none',
-        }}
-        transition={{
-          type: 'spring',
-          stiffness: 390,
-          damping: 30,
-          mass: 0.4,
+              : isSnap
+                ? activeRingColor
+                : isCrosshair
+                  ? '#10B981'
+                  : isLink
+                    ? activeRingColor
+                    : isLabel
+                      ? 'rgba(255,255,255,0.22)'
+                      : baseRingColor
+          }`,
         }}
       >
-        <AnimatePresence mode="wait">
-          {isLabel && visual.label ? (
-            <motion.span
-              key={visual.label}
-              initial={{ opacity: 0, scale: 0.85 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.85 }}
-              transition={{ duration: 0.16 }}
-              style={{ color: labelText }}
-              className="font-mono-tech whitespace-nowrap text-[10px] font-semibold tracking-[0.14em]"
-            >
-              {visual.label}
-            </motion.span>
-          ) : null}
-          {isMagnifier ? (
-            <motion.span
-              key="mag-plus"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="font-mono-tech text-[10px] font-semibold tracking-[0.12em] text-[var(--text-primary)]"
-            >
-              ZOOM
-            </motion.span>
-          ) : null}
-        </AnimatePresence>
-      </motion.div>
+        {isLabel && visual.label ? (
+          <span
+            style={{ color: labelText }}
+            className="font-mono-tech whitespace-nowrap text-[10px] font-semibold tracking-[0.14em]"
+          >
+            {visual.label}
+          </span>
+        ) : null}
+        {isMagnifier ? (
+          <span className="font-mono-tech text-[9.5px] font-semibold tracking-[0.12em] text-[var(--text-primary)]">
+            ZOOM
+          </span>
+        ) : null}
+      </div>
 
-      {/* Center locked 6px Dot (hidden on pill/label/invert so compact text is NEVER covered!) */}
-      <motion.div
+      {/* Center locked dot (hidden on pill/label/invert) */}
+      <div
+        ref={dotRef}
         aria-hidden="true"
         className="studio-cursor-layer pointer-events-none fixed top-0 left-0 z-[121]"
         style={{
-          x: pointerX,
-          y: pointerY,
-          translateX: '-50%',
-          translateY: '-50%',
-        }}
-        animate={{
+          transform: 'translate3d(-200px, -200px, 0) translate(-50%, -50%)',
+          willChange: 'transform',
           opacity: isHidden || isInvert || isLabel || isMagnifier || isPill ? 0 : 1,
           width: isText ? 2 : isCrosshair ? 4 : 6,
           height: isText ? 22 : isCrosshair ? 4 : 6,
@@ -292,31 +307,19 @@ export function CustomCursor() {
               ? 'var(--accent-violet)'
               : dotColor,
         }}
-        transition={{ duration: 0.14 }}
       />
 
-      {/* Contextual Floating Tooltip Pill */}
-      <AnimatePresence>
-        {visual.tooltip && !isHidden ? (
-          <motion.div
-            key="cursor-tooltip"
-            aria-hidden="true"
-            initial={{ opacity: 0, scale: 0.92 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.92 }}
-            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-            style={{
-              x: tooltipX,
-              y: tooltipY,
-              translateX: '18px',
-              translateY: '18px',
-            }}
-            className="glass-surface pointer-events-none fixed top-0 left-0 z-[122] max-w-[260px] rounded-full px-3 py-1.5 text-[11px] leading-snug text-[var(--text-primary)] shadow-lg"
-          >
-            <span className="font-mono-tech">{visual.tooltip}</span>
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
+      {/* Opaque fast contextual tooltip pill (NO backdrop-filter) */}
+      {visual.tooltip && !isHidden && (
+        <div
+          ref={tooltipRef}
+          aria-hidden="true"
+          className="studio-cursor-layer glass-surface pointer-events-none fixed top-0 left-0 z-[122] max-w-[240px] rounded-full px-3 py-1 text-[11px] leading-snug text-[var(--text-primary)]"
+          style={{ transform: 'translate3d(-200px, -200px, 0)' }}
+        >
+          <span className="font-mono-tech">{visual.tooltip}</span>
+        </div>
+      )}
     </>
   );
 }

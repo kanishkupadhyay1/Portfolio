@@ -99,11 +99,11 @@ export function ContactFooter() {
         >
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -top-20 left-1/4 h-72 w-72 rounded-full bg-[#8B5CF6]/20 blur-[110px]"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-12 -bottom-16 h-72 w-72 rounded-full bg-[#06B6D4]/20 blur-[110px]"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(500px circle at 25% 12%, rgba(139,92,246,0.16), transparent 65%), radial-gradient(480px circle at 88% 88%, rgba(6,182,212,0.16), transparent 65%)',
+            }}
           />
           <div
             aria-hidden="true"
@@ -132,11 +132,7 @@ export function ContactFooter() {
 
               <div className="mt-8 flex flex-wrap items-center gap-5">
                 <div className="relative inline-flex">
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -inset-1 rounded-full bg-gradient-to-r from-[#8B5CF6] via-[#06B6D4] to-[#10B981] opacity-40 blur-md"
-                  />
-                  <HoldToCopyButton value={PROFILE.email} className="relative z-10" />
+                  <HoldToCopyButton value={PROFILE.email} className="relative z-10 ring-1 ring-[#8B5CF6]/35" />
                 </div>
                 <a
                   href={`mailto:${PROFILE.email}`}

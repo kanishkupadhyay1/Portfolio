@@ -94,7 +94,7 @@ export function ProjectDrawer({ project, onClose }: ProjectDrawerProps) {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.24 }}
             onClick={onClose}
-            className="absolute inset-0 bg-black/55 backdrop-blur-md"
+            className="absolute inset-0 bg-black/62 backdrop-blur-sm"
           />
 
           <motion.aside

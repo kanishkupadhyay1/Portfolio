@@ -1,5 +1,4 @@
-import { createContext, useContext } from 'react';
-import type { MotionValue } from 'framer-motion';
+import { createContext, useContext, type MutableRefObject } from 'react';
 
 export type CursorPreference = 'studio' | 'minimal';
 
@@ -37,8 +36,8 @@ export interface CursorContextValue {
   isEnhancedActive: boolean;
   prefersReducedMotion: boolean;
   isCoarsePointer: boolean;
-  pointerX: MotionValue<number>;
-  pointerY: MotionValue<number>;
+  pointerPosRef: MutableRefObject<{ x: number; y: number; active: boolean }>;
+  subscribePointer: (fn: () => void) => () => void;
   visual: CursorVisualState;
   setVisual: (next: Partial<CursorVisualState>) => void;
   resetVisual: () => void;

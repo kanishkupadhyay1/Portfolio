@@ -24,12 +24,11 @@ export function AboutPhotos({ onOpenLightbox }: AboutPhotosProps) {
     <section id="about" className="relative py-20 sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-14">
-          {/* Concise narrative (zero duplicated metrics) */}
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
             className="lg:col-span-5"
           >
             <h2 className="font-display text-[clamp(2.2rem,4.5vw,3.4rem)] font-bold leading-[1.02] tracking-[-0.03em] text-[var(--text-primary)]">
@@ -42,7 +41,6 @@ export function AboutPhotos({ onOpenLightbox }: AboutPhotosProps) {
               architecture, strong fundamentals, and tools that stay reliable under real load.
             </p>
 
-            {/* Color-coded coursework pills */}
             <div className="mt-8 flex flex-wrap gap-2">
               {PROFILE.coursework.map((course, idx) => (
                 <span
@@ -58,23 +56,20 @@ export function AboutPhotos({ onOpenLightbox }: AboutPhotosProps) {
             </div>
           </motion.div>
 
-          {/* Waist-Up Postcard Sleeve Cutouts (Zero legs visible anywhere!) */}
+          {/* Baked waist-up die-cut stickers tucked cleanly in postcard sleeves (ZERO drop-shadow / backdrop-blur!) */}
           <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 sm:gap-6 lg:col-span-7">
-            {/* Slot 2: Standing waist-up tucked inside warm Amber/Coral postcard sleeve */}
             <motion.div
-              initial={{ opacity: 0, y: 24 }}
+              initial={{ opacity: 0, y: 18 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.6, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ duration: 0.45, delay: 0.05 }}
               className="relative flex h-[310px] items-end justify-center"
             >
-              {/* Back colorful sleeve */}
               <div
                 aria-hidden="true"
-                className="absolute inset-x-3 bottom-0 h-[225px] -rotate-2 rounded-[1.8rem] bg-gradient-to-br from-[#F59E0B] via-[#FB923C] to-[#F43F5E] shadow-[0_24px_56px_-22px_rgba(245,158,11,0.5)]"
+                className="absolute inset-x-3 bottom-0 h-[225px] -rotate-2 rounded-[1.8rem] bg-gradient-to-br from-[#F59E0B] via-[#FB923C] to-[#F43F5E] shadow-[0_20px_44px_-22px_rgba(245,158,11,0.45)]"
               />
 
-              {/* Waist-up sticker clipped cleanly at pocket baseline */}
               <div className="pointer-events-none absolute inset-x-0 bottom-[14px] z-10 overflow-hidden">
                 <button
                   type="button"
@@ -84,20 +79,25 @@ export function AboutPhotos({ onOpenLightbox }: AboutPhotosProps) {
                   aria-label="Inspect standing waist-up portrait"
                   className="pointer-events-auto mx-auto flex w-full items-end justify-center focus-visible:outline-none"
                 >
-                  <motion.img
+                  <img
                     src={standingSlot.src ?? ''}
                     alt={standingSlot.alt}
-                    whileHover={prefersReducedMotion ? undefined : { y: -6, rotate: 1.5 }}
-                    transition={{ type: 'spring', stiffness: 240, damping: 18 }}
-                    className="diecut-sticker diecut-sticker-amber editorial-photo-natural block max-h-[285px] w-auto max-w-[84%] select-none object-contain object-bottom"
+                    width={379}
+                    height={522}
+                    loading="lazy"
+                    decoding="async"
+                    className={`block max-h-[285px] w-auto max-w-[84%] select-none object-contain object-bottom ${
+                      prefersReducedMotion
+                        ? ''
+                        : 'transition-transform duration-300 ease-out hover:-translate-y-1.5 hover:rotate-1'
+                    }`}
                   />
                 </button>
               </div>
 
-              {/* Crisp front sleeve lip masking bottom edge */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none relative z-20 mx-3 flex h-[44px] w-full items-center justify-between rounded-b-[1.8rem] border-t border-white/30 bg-gradient-to-r from-[#D97706]/95 via-[#EA580C]/92 to-[#E11D48]/95 px-5 backdrop-blur-md"
+                className="pointer-events-none relative z-20 mx-3 flex h-[44px] w-full items-center justify-between rounded-b-[1.8rem] border-t border-white/30 bg-gradient-to-r from-[#D97706] via-[#EA580C] to-[#E11D48] px-5"
               >
                 <span className="font-mono-tech text-[10px] font-semibold tracking-[0.12em] uppercase text-white/95">
                   Builder
@@ -106,21 +106,18 @@ export function AboutPhotos({ onOpenLightbox }: AboutPhotosProps) {
               </div>
             </motion.div>
 
-            {/* Slot 3: Leaning waist-up tucked inside Coral/Violet postcard sleeve */}
             <motion.div
-              initial={{ opacity: 0, y: 24 }}
+              initial={{ opacity: 0, y: 18 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.6, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ duration: 0.45, delay: 0.1 }}
               className="relative flex h-[310px] items-end justify-center sm:translate-y-6"
             >
-              {/* Back colorful sleeve */}
               <div
                 aria-hidden="true"
-                className="absolute inset-x-3 bottom-0 h-[225px] rotate-2 rounded-[1.8rem] bg-gradient-to-br from-[#FB7185] via-[#EC4899] to-[#8B5CF6] shadow-[0_24px_56px_-22px_rgba(236,72,153,0.5)]"
+                className="absolute inset-x-3 bottom-0 h-[225px] rotate-2 rounded-[1.8rem] bg-gradient-to-br from-[#FB7185] via-[#EC4899] to-[#8B5CF6] shadow-[0_20px_44px_-22px_rgba(236,72,153,0.45)]"
               />
 
-              {/* Waist-up sticker clipped cleanly at pocket baseline */}
               <div className="pointer-events-none absolute inset-x-0 bottom-[14px] z-10 overflow-hidden">
                 <button
                   type="button"
@@ -130,20 +127,25 @@ export function AboutPhotos({ onOpenLightbox }: AboutPhotosProps) {
                   aria-label="Inspect candid waist-up portrait"
                   className="pointer-events-auto mx-auto flex w-full items-end justify-center focus-visible:outline-none"
                 >
-                  <motion.img
+                  <img
                     src={leaningSlot.src ?? ''}
                     alt={leaningSlot.alt}
-                    whileHover={prefersReducedMotion ? undefined : { y: -6, rotate: -1.5 }}
-                    transition={{ type: 'spring', stiffness: 240, damping: 18 }}
-                    className="diecut-sticker diecut-sticker-coral editorial-photo-natural block max-h-[250px] w-auto max-w-[90%] select-none object-contain object-bottom"
+                    width={448}
+                    height={314}
+                    loading="lazy"
+                    decoding="async"
+                    className={`block max-h-[250px] w-auto max-w-[90%] select-none object-contain object-bottom ${
+                      prefersReducedMotion
+                        ? ''
+                        : 'transition-transform duration-300 ease-out hover:-translate-y-1.5 hover:-rotate-1'
+                    }`}
                   />
                 </button>
               </div>
 
-              {/* Crisp front sleeve lip masking bottom edge */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none relative z-20 mx-3 flex h-[44px] w-full items-center justify-between rounded-b-[1.8rem] border-t border-white/30 bg-gradient-to-r from-[#E11D48]/95 via-[#DB2777]/92 to-[#7C3AED]/95 px-5 backdrop-blur-md"
+                className="pointer-events-none relative z-20 mx-3 flex h-[44px] w-full items-center justify-between rounded-b-[1.8rem] border-t border-white/30 bg-gradient-to-r from-[#E11D48] via-[#DB2777] to-[#7C3AED] px-5"
               >
                 <span className="font-mono-tech text-[10px] font-semibold tracking-[0.12em] uppercase text-white/95">
                   Off-Grid

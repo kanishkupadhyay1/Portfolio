@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { motion, useScroll, useSpring, AnimatePresence } from 'framer-motion';
+import { motion, useScroll, AnimatePresence } from 'framer-motion';
 import { Menu, X, MousePointer2, Sparkles, Sun, Moon } from 'lucide-react';
 import { PROFILE } from '../../data/profile';
 import { useCursorMode } from '../cursor/useCursorMode';
@@ -20,17 +20,26 @@ export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [splashKey, setSplashKey] = useState(0);
+
+  // Direct scaleX from scrollYProgress (no extra spring RAF overhead!)
   const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, { stiffness: 180, damping: 28, restDelta: 0.001 });
 
   const handleThemeClick = (e: React.MouseEvent<HTMLButtonElement>) => {
     setSplashKey((k) => k + 1);
     toggleTheme(e);
   };
 
+  // Only trigger React state when crossing the 24px threshold
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
-    onScroll();
+    let last = window.scrollY > 24;
+    setScrolled(last);
+    const onScroll = () => {
+      const next = window.scrollY > 24;
+      if (next !== last) {
+        last = next;
+        setScrolled(next);
+      }
+    };
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
@@ -38,11 +47,10 @@ export function Navbar() {
   const isDark = theme === 'dark';
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50">
-      {/* Scroll progress hairline along the top edge */}
+    <header className="fixed inset-x-0 top-0 z-50" style={{ transform: 'translateZ(0)' }}>
       <motion.div
         aria-hidden="true"
-        style={{ scaleX }}
+        style={{ scaleX: scrollYProgress }}
         className="h-[2.5px] w-full origin-left bg-gradient-to-r from-[#8B5CF6] via-[#22D3EE] via-[#34D399] to-[#FB7185]"
       />
 
@@ -53,14 +61,15 @@ export function Navbar() {
             backgroundColor: scrolled ? 'var(--bg-nav-scrolled)' : 'var(--bg-nav)',
             borderColor: 'var(--border-hairline)',
           }}
-          className="flex items-center justify-between rounded-full border px-4 py-2.5 backdrop-blur-xl transition-all duration-300 sm:px-5"
+          className={`flex items-center justify-between rounded-full border px-4 py-2.5 transition-[background-color,box-shadow] duration-200 sm:px-5 ${
+            scrolled ? 'shadow-[0_12px_32px_-16px_rgba(0,0,0,0.45)] backdrop-blur-sm' : ''
+          }`}
         >
-          {/* Brand monogram */}
           <a
             href="#top"
             className="group inline-flex items-center gap-2.5 text-[var(--text-primary)] no-underline"
           >
-            <span className="font-display flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-[#7C3AED] via-[#06B6D4] to-[#FB7185] text-xs font-bold tracking-[-0.03em] text-white shadow-sm transition-transform duration-300 group-hover:scale-105">
+            <span className="font-display flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-[#7C3AED] via-[#06B6D4] to-[#FB7185] text-xs font-bold tracking-[-0.03em] text-white shadow-sm">
               {PROFILE.monogram}
             </span>
             <span className="font-heading hidden text-sm font-semibold tracking-[-0.015em] sm:inline">
@@ -68,7 +77,6 @@ export function Navbar() {
             </span>
           </a>
 
-          {/* Desktop nav links */}
           <ul className="hidden items-center gap-1 md:flex">
             {NAV_ITEMS.map((item) => (
               <li key={item.href}>
@@ -82,14 +90,12 @@ export function Navbar() {
             ))}
           </ul>
 
-          {/* Right controls: Theme Toggle + Cursor Toggle */}
           <div className="flex items-center gap-2">
-            {/* Sun / Moon Theme Toggle with liquid squash recoil & local splash ring */}
             <motion.button
               type="button"
               onClick={handleThemeClick}
               whileTap={{ scale: 0.86 }}
-              animate={splashKey > 0 ? { scale: [0.86, 1.08, 1] } : { scale: 1 }}
+              animate={splashKey > 0 ? { scale: [0.86, 1.07, 1] } : { scale: 1 }}
               transition={{ type: 'spring', stiffness: 420, damping: 18 }}
               data-cursor="pill"
               aria-label={`Switch to ${isDark ? 'light' : 'dark'} theme`}
@@ -111,7 +117,7 @@ export function Navbar() {
                     initial={{ rotate: -65, opacity: 0, scale: 0.65 }}
                     animate={{ rotate: 0, opacity: 1, scale: 1 }}
                     exit={{ rotate: 65, opacity: 0, scale: 0.65 }}
-                    transition={{ duration: 0.22 }}
+                    transition={{ duration: 0.2 }}
                     className="flex"
                   >
                     <Sun className="h-3.5 w-3.5 text-[#FBBF24]" />
@@ -122,7 +128,7 @@ export function Navbar() {
                     initial={{ rotate: 65, opacity: 0, scale: 0.65 }}
                     animate={{ rotate: 0, opacity: 1, scale: 1 }}
                     exit={{ rotate: -65, opacity: 0, scale: 0.65 }}
-                    transition={{ duration: 0.22 }}
+                    transition={{ duration: 0.2 }}
                     className="flex"
                   >
                     <Moon className="h-3.5 w-3.5 text-[#7C3AED]" />
@@ -152,7 +158,6 @@ export function Navbar() {
               </button>
             )}
 
-            {/* Mobile menu toggle */}
             <button
               type="button"
               onClick={() => setMobileOpen((v) => !v)}
@@ -165,14 +170,13 @@ export function Navbar() {
           </div>
         </nav>
 
-        {/* Mobile dropdown */}
         <AnimatePresence>
           {mobileOpen && (
             <motion.div
-              initial={{ opacity: 0, y: -8, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -8, scale: 0.98 }}
-              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.18 }}
               className="glass-surface mt-2 overflow-hidden rounded-2xl p-3 md:hidden"
             >
               <ul className="flex flex-col gap-1">

@@ -1,5 +1,4 @@
 import { useRef, type ReactNode } from 'react';
-import { motion, useMotionValue, useSpring } from 'framer-motion';
 import { useCursorMode } from './useCursorMode';
 
 interface MagneticButtonProps {
@@ -19,7 +18,7 @@ interface MagneticButtonProps {
 export function MagneticButton({
   children,
   className = '',
-  strength = 0.28,
+  strength = 0.25,
   href,
   target,
   rel,
@@ -31,24 +30,32 @@ export function MagneticButton({
 }: MagneticButtonProps) {
   const { isEnhancedActive, prefersReducedMotion } = useCursorMode();
   const ref = useRef<HTMLDivElement | null>(null);
-
-  const rawX = useMotionValue(0);
-  const rawY = useMotionValue(0);
-  const springX = useSpring(rawX, { stiffness: 320, damping: 22, mass: 0.4 });
-  const springY = useSpring(rawY, { stiffness: 320, damping: 22, mass: 0.4 });
+  const rafRef = useRef<number | null>(null);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!isEnhancedActive || prefersReducedMotion || !ref.current) return;
-    const rect = ref.current.getBoundingClientRect();
-    const dx = e.clientX - (rect.left + rect.width / 2);
-    const dy = e.clientY - (rect.top + rect.height / 2);
-    rawX.set(Math.max(-10, Math.min(10, dx * strength)));
-    rawY.set(Math.max(-10, Math.min(10, dy * strength)));
+    const cx = e.clientX;
+    const cy = e.clientY;
+    if (rafRef.current !== null) return;
+    rafRef.current = requestAnimationFrame(() => {
+      rafRef.current = null;
+      const el = ref.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const dx = Math.max(-8, Math.min(8, (cx - (rect.left + rect.width / 2)) * strength));
+      const dy = Math.max(-8, Math.min(8, (cy - (rect.top + rect.height / 2)) * strength));
+      el.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+    });
   };
 
   const handleMouseLeave = () => {
-    rawX.set(0);
-    rawY.set(0);
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    if (ref.current) {
+      ref.current.style.transform = 'translate3d(0, 0, 0)';
+    }
   };
 
   const commonProps = {
@@ -59,12 +66,11 @@ export function MagneticButton({
   };
 
   return (
-    <motion.div
+    <div
       ref={ref}
-      style={{ x: springX, y: springY }}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="inline-flex"
+      className="inline-flex transition-transform duration-200 ease-out"
     >
       {href ? (
         <a
@@ -82,6 +88,6 @@ export function MagneticButton({
           {children}
         </button>
       )}
-    </motion.div>
+    </div>
   );
 }

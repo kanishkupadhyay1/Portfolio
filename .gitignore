@@ -40,3 +40,6 @@ src/assets/photos/portrait-hero.jpg
 src/assets/photos/sticker-hero-sitting.webp
 src/assets/photos/sticker-leaning.webp
 src/assets/photos/sticker-standing.webp
+
+# Local raw photo backup outside src/
+.raw-photos-backup

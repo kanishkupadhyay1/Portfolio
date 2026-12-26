@@ -1,11 +1,12 @@
 import { useRef } from 'react';
-import { motion, useMotionValue, useSpring, useScroll, useTransform } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { ArrowDownRight, Download, Github, Linkedin, Code2, Mail } from 'lucide-react';
 import { PHOTO_SLOTS, PROFILE, SOCIAL_LINKS, type PhotoSlot } from '../../data/profile';
 import { CompassFieldCanvas } from '../canvas/CompassFieldCanvas';
 import { MagneticButton } from '../cursor/MagneticButton';
 import { useCursorMode } from '../cursor/useCursorMode';
 import { EnvelopeHero } from '../ui/EnvelopeHero';
+import { useInViewPause } from '../../hooks/useInViewPause';
 
 interface HeroProps {
   onOpenLightbox: (slot: PhotoSlot) => void;
@@ -19,31 +20,43 @@ const SOCIAL_ICON_MAP = {
   email: Mail,
 };
 
+/**
+ * High-Performance Hero Section:
+ * - Spotlight uses a fixed 560×560 div moved purely via transform: translate3d(...) (zero gradient repaints!)
+ * - Pauses all ambient CSS animations automatically when scrolled off-screen via useInViewPause
+ * - Zero Framer scroll-linked useScroll() parallax loops overhead
+ */
 export function Hero({ onOpenLightbox, startReveal }: HeroProps) {
-  const sectionRef = useRef<HTMLElement | null>(null);
+  const { ref: sectionRef } = useInViewPause<HTMLElement>('100px 0px');
   const { isEnhancedActive, prefersReducedMotion } = useCursorMode();
 
-  const spotX = useMotionValue(500);
-  const spotY = useMotionValue(280);
-  const smoothSpotX = useSpring(spotX, { stiffness: 120, damping: 24 });
-  const smoothSpotY = useSpring(spotY, { stiffness: 120, damping: 24 });
-  const spotBg = useTransform(
-    [smoothSpotX, smoothSpotY],
-    ([x, y]) =>
-      `radial-gradient(560px circle at ${x}px ${y}px, rgba(124, 58, 237, 0.11), rgba(6, 182, 212, 0.07) 40%, transparent 72%)`
-  );
-
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ['start start', 'end start'],
-  });
-  const envelopeParallaxY = useTransform(scrollYProgress, [0, 1], [0, 42]);
+  const spotlightRef = useRef<HTMLDivElement | null>(null);
+  const rafRef = useRef<number | null>(null);
 
   const handleHeroPointerMove = (e: React.MouseEvent<HTMLElement>) => {
-    if (!sectionRef.current || !isEnhancedActive || prefersReducedMotion) return;
-    const rect = sectionRef.current.getBoundingClientRect();
-    spotX.set(e.clientX - rect.left);
-    spotY.set(e.clientY - rect.top);
+    if (!isEnhancedActive || prefersReducedMotion || !sectionRef.current || !spotlightRef.current) {
+      return;
+    }
+    const cx = e.clientX;
+    const cy = e.clientY;
+    if (rafRef.current !== null) return;
+    rafRef.current = requestAnimationFrame(() => {
+      rafRef.current = null;
+      const sec = sectionRef.current;
+      const spot = spotlightRef.current;
+      if (!sec || !spot) return;
+      const rect = sec.getBoundingClientRect();
+      const x = cx - rect.left - 280;
+      const y = cy - rect.top - 280;
+      spot.style.opacity = '1';
+      spot.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+    });
+  };
+
+  const handleHeroPointerLeave = () => {
+    if (spotlightRef.current) {
+      spotlightRef.current.style.opacity = '0';
+    }
   };
 
   return (
@@ -51,27 +64,32 @@ export function Hero({ onOpenLightbox, startReveal }: HeroProps) {
       id="top"
       ref={sectionRef}
       onMouseMove={handleHeroPointerMove}
-      className="relative flex min-h-[100svh] items-center overflow-hidden pt-28 pb-16 sm:pt-32 sm:pb-20"
+      onMouseLeave={handleHeroPointerLeave}
+      className="in-view relative flex min-h-[100svh] items-center overflow-hidden pt-28 pb-16 sm:pt-32 sm:pb-20"
     >
       <div aria-hidden="true" className="hero-subtle-grid pointer-events-none absolute inset-0" />
       <CompassFieldCanvas />
 
+      {/* Fixed-size GPU-composited Spotlight disc (moved ONLY via translate3d!) */}
       {isEnhancedActive && !prefersReducedMotion && (
-        <motion.div
+        <div
+          ref={spotlightRef}
           aria-hidden="true"
-          style={{ background: spotBg }}
-          className="pointer-events-none absolute inset-0 z-[1]"
+          className="pointer-events-none absolute top-0 left-0 z-[1] h-[560px] w-[560px] rounded-full opacity-0 transition-opacity duration-300"
+          style={{
+            willChange: 'transform',
+            background:
+              'radial-gradient(circle, rgba(124, 58, 237, 0.11) 0%, rgba(6, 182, 212, 0.06) 38%, transparent 70%)',
+          }}
         />
       )}
 
-      {/* Clean Split Editorial Grid — Hero breathes with no duplicate bottom stat bar */}
       <div className="relative z-10 mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:gap-10">
-        {/* Left Typography Column */}
         <div className="lg:col-span-7">
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={startReveal ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
-            transition={{ duration: 0.5, delay: 0.04, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.45, delay: 0.04, ease: [0.22, 1, 0.36, 1] }}
             className="glass-surface mb-6 inline-flex items-center gap-2.5 rounded-full px-3.5 py-1.5"
           >
             <span className="animate-mint-pulse h-2 w-2 rounded-full bg-[#10B981]" />
@@ -80,15 +98,15 @@ export function Hero({ onOpenLightbox, startReveal }: HeroProps) {
             </span>
           </motion.div>
 
-          {/* Giant Display Name with Invert Circle hover strictly here */}
-          <div data-cursor="invert" className="inline-block select-none">
-            <h1 className="font-display text-[clamp(3rem,7.5vw,6.4rem)] font-bold leading-[0.94] tracking-[-0.035em] text-[var(--text-primary)]">
+          {/* Isolated Hero h1 wrapper for Invert Circle */}
+          <div data-cursor="invert" className="isolate inline-block select-none">
+            <h1 className="font-display text-[clamp(3rem,7.5vw,6.2rem)] font-bold leading-[0.95] tracking-[-0.035em] text-[var(--text-primary)]">
               <span className="block overflow-hidden pb-1">
                 <motion.span
                   className="block"
-                  initial={{ y: '108%' }}
-                  animate={startReveal ? { y: '0%' } : { y: '108%' }}
-                  transition={{ duration: 0.7, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+                  initial={{ y: '105%' }}
+                  animate={startReveal ? { y: '0%' } : { y: '105%' }}
+                  transition={{ duration: 0.62, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
                 >
                   {PROFILE.firstName}
                 </motion.span>
@@ -96,9 +114,9 @@ export function Hero({ onOpenLightbox, startReveal }: HeroProps) {
               <span className="block overflow-hidden pb-2">
                 <motion.span
                   className="block bg-gradient-to-r from-[#7C3AED] via-[#06B6D4] to-[#F43F5E] bg-clip-text text-transparent"
-                  initial={{ y: '108%' }}
-                  animate={startReveal ? { y: '0%' } : { y: '108%' }}
-                  transition={{ duration: 0.7, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                  initial={{ y: '105%' }}
+                  animate={startReveal ? { y: '0%' } : { y: '105%' }}
+                  transition={{ duration: 0.62, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
                 >
                   {PROFILE.lastName}
                 </motion.span>
@@ -107,23 +125,23 @@ export function Hero({ onOpenLightbox, startReveal }: HeroProps) {
           </div>
 
           <motion.p
-            initial={{ opacity: 0, y: 14 }}
-            animate={startReveal ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
-            transition={{ duration: 0.55, delay: 0.32, ease: [0.22, 1, 0.36, 1] }}
+            initial={{ opacity: 0, y: 12 }}
+            animate={startReveal ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
+            transition={{ duration: 0.48, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
             className="mt-6 max-w-xl text-base leading-relaxed text-[var(--text-secondary)] sm:text-[17px]"
           >
             {PROFILE.subtitle}
           </motion.p>
 
           <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            animate={startReveal ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
-            transition={{ duration: 0.55, delay: 0.42, ease: [0.22, 1, 0.36, 1] }}
+            initial={{ opacity: 0, y: 12 }}
+            animate={startReveal ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
+            transition={{ duration: 0.48, delay: 0.32, ease: [0.22, 1, 0.36, 1] }}
             className="mt-8 flex flex-wrap items-center gap-3.5"
           >
             <MagneticButton
               href="#projects"
-              className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#7C3AED] via-[#6366F1] to-[#06B6D4] px-6 py-3 text-sm font-semibold text-white shadow-[0_14px_34px_-12px_rgba(124,58,237,0.65)] transition-transform hover:brightness-110"
+              className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#7C3AED] via-[#6366F1] to-[#06B6D4] px-6 py-3 text-sm font-semibold text-white shadow-lg transition-transform hover:brightness-110"
             >
               <span>Explore Projects</span>
               <ArrowDownRight className="h-4 w-4" />
@@ -146,9 +164,9 @@ export function Hero({ onOpenLightbox, startReveal }: HeroProps) {
           </motion.div>
 
           <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={startReveal ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
-            transition={{ duration: 0.5, delay: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            initial={{ opacity: 0, y: 10 }}
+            animate={startReveal ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
+            transition={{ duration: 0.45, delay: 0.4, ease: [0.22, 1, 0.36, 1] }}
             className="mt-7 flex flex-wrap items-center gap-2.5"
           >
             {SOCIAL_LINKS.map((link) => {
@@ -162,7 +180,7 @@ export function Hero({ onOpenLightbox, startReveal }: HeroProps) {
                   rel={isExternal ? 'noopener noreferrer' : undefined}
                   ariaLabel={link.label}
                   tooltip={link.tooltip}
-                  strength={0.34}
+                  strength={0.28}
                   className="glass-surface inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-xs text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-cyan)] hover:text-[var(--text-primary)]"
                 >
                   <Icon className="h-3.5 w-3.5" />
@@ -173,12 +191,10 @@ export function Hero({ onOpenLightbox, startReveal }: HeroProps) {
           </motion.div>
         </div>
 
-        {/* Right 3D Envelope Reveal Stage */}
         <motion.div
-          style={{ y: prefersReducedMotion ? 0 : envelopeParallaxY }}
-          initial={{ opacity: 0, y: 26 }}
-          animate={startReveal ? { opacity: 1, y: 0 } : { opacity: 0, y: 26 }}
-          transition={{ duration: 0.72, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
+          initial={{ opacity: 0, y: 20 }}
+          animate={startReveal ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
+          transition={{ duration: 0.62, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
           className="lg:col-span-5"
         >
           <EnvelopeHero

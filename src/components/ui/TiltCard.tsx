@@ -1,9 +1,8 @@
-import { useRef, useState, type ReactNode } from 'react';
-import { motion, useMotionValue, useSpring, useTransform, type MotionValue } from 'framer-motion';
+import { useRef, type ReactNode } from 'react';
 import { useCursorMode } from '../cursor/useCursorMode';
 
 interface TiltCardProps {
-  children: (depth: { x: MotionValue<number>; y: MotionValue<number> }) => ReactNode;
+  children: ReactNode;
   className?: string;
   cursorLabel?: string;
   onClick?: () => void;
@@ -11,8 +10,10 @@ interface TiltCardProps {
 }
 
 /**
- * Subtle 3D perspective Tilt Card (max ±5°) with spring reset,
- * specular radial glare edge, and exported depth motion values for internal 3D parallax layers.
+ * Zero-Re-Render TiltCard:
+ * - Single throttled pointermove RAF updates CSS variables (--tilt-x, --tilt-y, --glare-x, --glare-y)
+ * - Glare pseudo-element moves strictly via transform + opacity (zero background-image repaint!)
+ * - Flat perspective(960px) without deep preserve-3d nesting overhead
  */
 export function TiltCard({
   children,
@@ -23,77 +24,63 @@ export function TiltCard({
 }: TiltCardProps) {
   const { isEnhancedActive, prefersReducedMotion } = useCursorMode();
   const ref = useRef<HTMLDivElement | null>(null);
-  const [glare, setGlare] = useState({ x: 50, y: 50, active: false });
-
-  const mx = useMotionValue(0);
-  const my = useMotionValue(0);
-
-  const smoothX = useSpring(mx, { stiffness: 240, damping: 24 });
-  const smoothY = useSpring(my, { stiffness: 240, damping: 24 });
-
-  const rotateX = useSpring(useTransform(my, [-0.5, 0.5], [5, -5]), {
-    stiffness: 260,
-    damping: 26,
-  });
-  const rotateY = useSpring(useTransform(mx, [-0.5, 0.5], [-5, 5]), {
-    stiffness: 260,
-    damping: 26,
-  });
+  const rafRef = useRef<number | null>(null);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!ref.current) return;
-    const rect = ref.current.getBoundingClientRect();
-    const nx = (e.clientX - rect.left) / rect.width;
-    const ny = (e.clientY - rect.top) / rect.height;
+    const cx = e.clientX;
+    const cy = e.clientY;
+    if (rafRef.current !== null) return;
+    rafRef.current = requestAnimationFrame(() => {
+      rafRef.current = null;
+      const el = ref.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const nx = (cx - rect.left) / rect.width - 0.5;
+      const ny = (cy - rect.top) / rect.height - 0.5;
 
-    if (isEnhancedActive && !prefersReducedMotion) {
-      mx.set(nx - 0.5);
-      my.set(ny - 0.5);
-    }
-    setGlare({ x: nx * 100, y: ny * 100, active: true });
+      el.dataset.hovered = 'true';
+      el.style.setProperty('--glare-x', `${(nx * rect.width * 0.65).toFixed(1)}px`);
+      el.style.setProperty('--glare-y', `${(ny * rect.height * 0.65).toFixed(1)}px`);
+      if (isEnhancedActive && !prefersReducedMotion) {
+        el.style.setProperty('--tilt-x', `${(-ny * 8.5).toFixed(2)}deg`);
+        el.style.setProperty('--tilt-y', `${(nx * 8.5).toFixed(2)}deg`);
+      }
+    });
   };
 
   const handleMouseLeave = () => {
-    mx.set(0);
-    my.set(0);
-    setGlare((prev) => ({ ...prev, active: false }));
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    const el = ref.current;
+    if (!el) return;
+    el.dataset.hovered = 'false';
+    el.style.setProperty('--tilt-x', '0deg');
+    el.style.setProperty('--tilt-y', '0deg');
   };
 
   return (
-    <div style={{ perspective: '1100px' }} className="h-full">
-      <motion.div
-        ref={ref}
-        role={onClick ? 'button' : undefined}
-        tabIndex={onClick ? 0 : undefined}
-        aria-label={ariaLabel}
-        onClick={onClick}
-        onKeyDown={(e) => {
-          if (onClick && (e.key === 'Enter' || e.key === ' ')) {
-            e.preventDefault();
-            onClick();
-          }
-        }}
-        data-cursor-label={cursorLabel}
-        onMouseMove={handleMouseMove}
-        onMouseLeave={handleMouseLeave}
-        style={{
-          rotateX: isEnhancedActive && !prefersReducedMotion ? rotateX : 0,
-          rotateY: isEnhancedActive && !prefersReducedMotion ? rotateY : 0,
-          transformStyle: 'preserve-3d',
-        }}
-        className={`relative h-full overflow-hidden rounded-2xl transition-all duration-300 ${className}`}
-      >
-        {/* Specular radial glare edge */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-20 rounded-2xl transition-opacity duration-300"
-          style={{
-            opacity: glare.active ? 1 : 0,
-            background: `radial-gradient(360px circle at ${glare.x}% ${glare.y}%, rgba(255, 255, 255, 0.16), transparent 62%)`,
-          }}
-        />
-        {children({ x: smoothX, y: smoothY })}
-      </motion.div>
+    <div
+      ref={ref}
+      role={onClick ? 'button' : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      aria-label={ariaLabel}
+      onClick={onClick}
+      onKeyDown={(e) => {
+        if (onClick && (e.key === 'Enter' || e.key === ' ')) {
+          e.preventDefault();
+          onClick();
+        }
+      }}
+      data-cursor-label={cursorLabel}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      className={`tilt-card-node relative h-full overflow-hidden rounded-2xl ${className}`}
+    >
+      <div aria-hidden="true" className="tilt-card-glare" />
+      {children}
     </div>
   );
 }

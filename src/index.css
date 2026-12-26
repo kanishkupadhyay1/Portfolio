@@ -6,11 +6,11 @@
   color-scheme: dark;
   --bg-primary: #0B0D17;
   --bg-secondary: #121626;
-  --bg-elevated: rgba(20, 24, 38, 0.78);
+  --bg-elevated: rgba(18, 22, 36, 0.92);
   --bg-surface-solid: #141826;
   --bg-chip: rgba(255, 255, 255, 0.055);
-  --bg-nav: rgba(13, 17, 30, 0.72);
-  --bg-nav-scrolled: rgba(13, 17, 30, 0.88);
+  --bg-nav: rgba(13, 17, 30, 0.88);
+  --bg-nav-scrolled: rgba(13, 17, 30, 0.94);
   --border-hairline: rgba(255, 255, 255, 0.09);
   --border-strong: rgba(255, 255, 255, 0.16);
 
@@ -27,29 +27,26 @@
   --accent-sky: #38BDF8;
   --accent-indigo: #818CF8;
 
-  /* Mesh glows */
-  --mesh-1: rgba(139, 92, 246, 0.17);
-  --mesh-2: rgba(34, 211, 238, 0.14);
-  --mesh-3: rgba(251, 113, 133, 0.13);
-  --mesh-4: rgba(52, 211, 153, 0.11);
-  --mesh-5: rgba(251, 191, 36, 0.09);
+  /* Pure feathered radial-gradient mesh colors (zero blur() cost) */
+  --mesh-1: rgba(139, 92, 246, 0.16);
+  --mesh-2: rgba(34, 211, 238, 0.13);
+  --mesh-3: rgba(251, 113, 133, 0.11);
+  --mesh-4: rgba(52, 211, 153, 0.09);
+  --mesh-5: rgba(251, 191, 36, 0.08);
 
-  /* Card & Sticker shadows */
-  --card-shadow: 0 18px 50px -22px rgba(0, 0, 0, 0.65);
-  --card-inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  --sticker-rim: #FFFDF9;
-  --sticker-drop: rgba(124, 58, 237, 0.32);
+  --card-shadow: 0 16px 42px -22px rgba(0, 0, 0, 0.65);
+  --card-inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.07);
 
   /* Cursor */
   --cursor-dot: #F8FAFC;
   --cursor-ring: rgba(248, 250, 252, 0.42);
-  --cursor-ring-active: rgba(139, 92, 246, 0.78);
+  --cursor-ring-active: rgba(139, 92, 246, 0.8);
   --cursor-label-bg: rgba(139, 92, 246, 0.94);
   --cursor-label-text: #FFFFFF;
 
   --grid-line: rgba(255, 255, 255, 0.042);
 
-  --font-display: 'Syne', 'Space Grotesk', system-ui, sans-serif;
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
   --font-heading: 'Space Grotesk', 'Inter', system-ui, sans-serif;
   --font-body: 'Inter', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
@@ -59,11 +56,11 @@
   color-scheme: light;
   --bg-primary: #FAF7F2;
   --bg-secondary: #F2ECE1;
-  --bg-elevated: rgba(255, 255, 255, 0.92);
+  --bg-elevated: rgba(255, 255, 255, 0.94);
   --bg-surface-solid: #FFFFFF;
   --bg-chip: rgba(15, 23, 42, 0.045);
-  --bg-nav: rgba(255, 253, 249, 0.78);
-  --bg-nav-scrolled: rgba(255, 255, 255, 0.92);
+  --bg-nav: rgba(255, 253, 249, 0.9);
+  --bg-nav-scrolled: rgba(255, 255, 255, 0.95);
   --border-hairline: rgba(15, 23, 42, 0.09);
   --border-strong: rgba(15, 23, 42, 0.16);
 
@@ -71,7 +68,6 @@
   --text-secondary: #334155;
   --text-muted: #475569;
 
-  /* Chromatic accents (rich editorial saturation on warm paper) */
   --accent-violet: #7C3AED;
   --accent-cyan: #0891B2;
   --accent-coral: #E11D48;
@@ -80,20 +76,15 @@
   --accent-sky: #0284C7;
   --accent-indigo: #4F46E5;
 
-  /* Soft watercolor chromatic washes */
-  --mesh-1: rgba(167, 139, 250, 0.24);
-  --mesh-2: rgba(103, 232, 249, 0.22);
-  --mesh-3: rgba(253, 164, 175, 0.26);
-  --mesh-4: rgba(110, 231, 183, 0.22);
-  --mesh-5: rgba(253, 224, 71, 0.20);
+  --mesh-1: rgba(167, 139, 250, 0.22);
+  --mesh-2: rgba(103, 232, 249, 0.2);
+  --mesh-3: rgba(253, 164, 175, 0.22);
+  --mesh-4: rgba(110, 231, 183, 0.18);
+  --mesh-5: rgba(253, 224, 71, 0.18);
 
-  /* Card & Sticker shadows */
-  --card-shadow: 0 14px 36px -18px rgba(15, 23, 42, 0.14);
+  --card-shadow: 0 12px 32px -18px rgba(15, 23, 42, 0.13);
   --card-inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  --sticker-rim: #FFFFFF;
-  --sticker-drop: rgba(124, 58, 237, 0.22);
 
-  /* Cursor */
   --cursor-dot: #0F172A;
   --cursor-ring: rgba(15, 23, 42, 0.34);
   --cursor-ring-active: rgba(124, 58, 237, 0.85);
@@ -103,13 +94,12 @@
   --grid-line: rgba(15, 23, 42, 0.048);
 }
 
+/* Native smooth scroll intentionally omitted so Lenis never double-eases */
 html {
   background-color: var(--bg-primary);
   color: var(--text-primary);
   font-family: var(--font-body);
-  scroll-behavior: auto;
   overflow-x: clip;
-  transition: background-color 0.35s ease, color 0.35s ease;
 }
 
 body {
@@ -118,7 +108,6 @@ body {
   font-family: var(--font-body);
   overflow-x: clip;
   min-height: 100svh;
-  transition: background-color 0.35s ease, color 0.35s ease;
 }
 
 /* ─── Live Circular Water-Bubble View Transitions ───────────────────────────── */
@@ -129,7 +118,6 @@ html.theme-ripple-active *::after {
   transition: none !important;
 }
 
-/* Briefly fade custom cursor layer during capture so no stale cursor freezes */
 html.theme-ripple-active .studio-cursor-layer {
   opacity: 0 !important;
 }
@@ -173,35 +161,19 @@ html.theme-ripple-active .studio-cursor-layer {
   mix-blend-mode: normal;
 }
 
-/* Subtle local button splash ring */
-@keyframes themeIconSplash {
-  0% {
-    transform: scale(0.5);
-    opacity: 0.85;
-  }
-  100% {
-    transform: scale(2.1);
-    opacity: 0;
-  }
-}
-
-.animate-theme-splash {
-  animation: themeIconSplash 460ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-/* Global multi-hue ambient chromatic mesh backdrop */
+/* Static pure multi-stop radial-gradient ambient mesh (zero blur() cost) */
 .chromatic-mesh-bg {
   pointer-events: none;
   position: fixed;
   inset: 0;
-  z-index: 0;
+  z-index: -1;
+  contain: strict;
   background-image:
-    radial-gradient(600px circle at 12% 14%, var(--mesh-1), transparent 62%),
-    radial-gradient(560px circle at 88% 18%, var(--mesh-2), transparent 60%),
-    radial-gradient(540px circle at 78% 58%, var(--mesh-3), transparent 64%),
-    radial-gradient(560px circle at 18% 72%, var(--mesh-4), transparent 62%),
-    radial-gradient(500px circle at 54% 92%, var(--mesh-5), transparent 62%);
-  transition: opacity 0.4s ease;
+    radial-gradient(640px circle at 12% 14%, var(--mesh-1) 0%, transparent 65%),
+    radial-gradient(580px circle at 88% 18%, var(--mesh-2) 0%, transparent 62%),
+    radial-gradient(560px circle at 78% 58%, var(--mesh-3) 0%, transparent 64%),
+    radial-gradient(580px circle at 18% 74%, var(--mesh-4) 0%, transparent 62%),
+    radial-gradient(520px circle at 54% 92%, var(--mesh-5) 0%, transparent 62%);
 }
 
 /* Custom studio cursor hides native pointer only on fine-pointer desktop when active */
@@ -217,22 +189,6 @@ html.studio-cursor-active .native-text-cursor {
   cursor: text !important;
 }
 
-/* Film grain overlay (~2% opacity) */
-.film-grain {
-  pointer-events: none;
-  position: fixed;
-  inset: 0;
-  z-index: 90;
-  opacity: 0.022;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
-  background-repeat: repeat;
-  background-size: 220px 220px;
-}
-
-[data-theme="light"] .film-grain {
-  opacity: 0.018;
-}
-
 .font-display {
   font-family: var(--font-display);
 }
@@ -246,14 +202,11 @@ html.studio-cursor-active .native-text-cursor {
   font-variant-numeric: tabular-nums;
 }
 
-/* Theme-aware glass / paper surface token */
+/* Fast opaque/semi-translucent card surface (NO backdrop-filter on repeating cards!) */
 .glass-surface {
   background: var(--bg-elevated);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
   border: 1px solid var(--border-hairline);
   box-shadow: var(--card-shadow), var(--card-inner-highlight);
-  transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
 /* Editorial underline link hover wipe */
@@ -276,7 +229,7 @@ html.studio-cursor-active .native-text-cursor {
   background: linear-gradient(90deg, var(--accent-violet), var(--accent-cyan), var(--accent-coral));
   transform: scaleX(0);
   transform-origin: right;
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .editorial-link:hover::after,
@@ -285,178 +238,174 @@ html.studio-cursor-active .native-text-cursor {
   transform-origin: left;
 }
 
-/* Natural, lively portrait rendering (no dark dimming) */
-.editorial-photo-natural {
-  filter: contrast(1.03) saturate(1.04);
+/* Hero display name invert blend ONLY while hovered */
+.hero-invert-circle {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 92px;
+  height: 92px;
+  border-radius: 9999px;
+  background: #FFFFFF;
+  mix-blend-mode: difference;
+  pointer-events: none;
+  z-index: 119;
+  transform: translate3d(-200px, -200px, 0) translate(-50%, -50%);
 }
 
-/* Die-cut sticker contour using chained crisp white/cream paper drop-shadows */
-.diecut-sticker {
-  filter:
-    drop-shadow(0 0 0 var(--sticker-rim))
-    drop-shadow(2px 0 0 var(--sticker-rim))
-    drop-shadow(-2px 0 0 var(--sticker-rim))
-    drop-shadow(0 2px 0 var(--sticker-rim))
-    drop-shadow(0 -2px 0 var(--sticker-rim))
-    drop-shadow(2px 2px 0 var(--sticker-rim))
-    drop-shadow(-2px -2px 0 var(--sticker-rim))
-    drop-shadow(2px -2px 0 var(--sticker-rim))
-    drop-shadow(-2px 2px 0 var(--sticker-rim))
-    drop-shadow(3px 0 0 var(--sticker-rim))
-    drop-shadow(-3px 0 0 var(--sticker-rim))
-    drop-shadow(0 3px 0 var(--sticker-rim))
-    drop-shadow(0 -3px 0 var(--sticker-rim))
-    drop-shadow(0 18px 28px var(--sticker-drop));
-  transition: filter 0.32s cubic-bezier(0.22, 1, 0.36, 1), transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+/* ─── GPU-Friendly CSS Ambient Animations (paused off-screen via .in-view) ─── */
+@keyframes themeIconSplash {
+  0% { transform: scale(0.5); opacity: 0.85; }
+  100% { transform: scale(2.1); opacity: 0; }
+}
+.animate-theme-splash {
+  animation: themeIconSplash 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-.diecut-sticker-violet {
-  --sticker-drop: rgba(124, 58, 237, 0.34);
+@keyframes clickRippleOut {
+  0% { transform: translate(-50%, -50%) scale(0.55); opacity: 0.88; }
+  100% { transform: translate(-50%, -50%) scale(3.2); opacity: 0; }
+}
+.animate-click-ripple {
+  animation: clickRippleOut 380ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-.diecut-sticker-amber {
-  --sticker-drop: rgba(245, 158, 11, 0.30);
-}
-
-.diecut-sticker-coral {
-  --sticker-drop: rgba(244, 63, 94, 0.30);
-}
-
-[data-theme="light"] .diecut-sticker-violet {
-  --sticker-drop: rgba(124, 58, 237, 0.24);
-}
-
-[data-theme="light"] .diecut-sticker-amber {
-  --sticker-drop: rgba(217, 119, 6, 0.22);
-}
-
-[data-theme="light"] .diecut-sticker-coral {
-  --sticker-drop: rgba(225, 29, 72, 0.22);
-}
-
-/* Gentle idle sticker float (±4px slow sine) */
-@keyframes stickerFloat {
-  0%, 100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-4px);
-  }
-}
-
-.animate-sticker-float {
-  animation: stickerFloat 5.2s ease-in-out infinite;
-}
-
-.animate-sticker-float-delayed {
-  animation: stickerFloat 5.8s ease-in-out 1.4s infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .animate-sticker-float,
-  .animate-sticker-float-delayed {
-    animation: none;
-  }
-}
-
-/* Subtle pulsing status indicator */
 @keyframes mintPulse {
-  0%, 100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.45;
-    transform: scale(0.85);
-  }
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.82); }
 }
 
+@keyframes chipBobA {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -4px, 0); }
+}
+
+@keyframes chipBobB {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, 4px, 0); }
+}
+
+@keyframes flameSway {
+  0%, 100% { transform: scaleY(1) skewX(0deg); }
+  50% { transform: scaleY(1.07) skewX(-2deg); }
+}
+
+@keyframes plumeDrift {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.72; }
+  50% { transform: translate3d(10px, -8px, 0) scale(1.05); opacity: 0.92; }
+}
+
+@keyframes ocrSweep {
+  0%, 100% { transform: translate3d(0, -34px, 0); opacity: 0.25; }
+  50% { transform: translate3d(0, 38px, 0); opacity: 0.95; }
+}
+
+@keyframes radarPing {
+  0% { transform: scale(0.6); opacity: 0.7; }
+  100% { transform: scale(1.85); opacity: 0; }
+}
+
+@keyframes waveBar {
+  0%, 100% { transform: scaleY(0.58); }
+  50% { transform: scaleY(1); }
+}
+
+@keyframes chartScan {
+  0%, 100% { transform: translate3d(16px, 0, 0); }
+  50% { transform: translate3d(185px, 0, 0); }
+}
+
+/* Default PAUSED off-screen; run strictly when inside .in-view */
 .animate-mint-pulse {
+  animation: mintPulse 2.4s ease-in-out infinite;
+  animation-play-state: paused;
+}
+.animate-chip-bob-a {
+  animation: chipBobA 5.4s ease-in-out infinite;
+  animation-play-state: paused;
+}
+.animate-chip-bob-b {
+  animation: chipBobB 6.1s ease-in-out 0.8s infinite;
+  animation-play-state: paused;
+}
+.animate-flame-sway {
+  animation: flameSway 2.6s ease-in-out infinite;
+  transform-origin: bottom center;
+  animation-play-state: paused;
+}
+.animate-plume-drift {
+  animation: plumeDrift 5.5s ease-in-out infinite;
+  animation-play-state: paused;
+}
+.animate-ocr-sweep {
+  animation: ocrSweep 2.8s ease-in-out infinite;
+  animation-play-state: paused;
+}
+.animate-radar-ping {
+  animation: radarPing 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  animation-play-state: paused;
+}
+.animate-wave-bar {
+  animation: waveBar 1.7s ease-in-out infinite;
+  transform-origin: center center;
+  animation-play-state: paused;
+}
+.animate-chart-scan {
+  animation: chartScan 5.8s ease-in-out infinite;
+  animation-play-state: paused;
+}
+
+.in-view .animate-mint-pulse,
+.in-view .animate-chip-bob-a,
+.in-view .animate-chip-bob-b,
+.in-view .animate-flame-sway,
+.in-view .animate-plume-drift,
+.in-view .animate-ocr-sweep,
+.in-view .animate-radar-ping,
+.in-view .animate-wave-bar,
+.in-view .animate-chart-scan {
+  animation-play-state: running;
+}
+
+/* Navbar top live dot always subtle */
+.nav-live-dot {
   animation: mintPulse 2.4s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-mint-pulse {
-    animation: none;
-  }
-}
-
-/* Custom flame & smoke ambient drift keyframes for IIT Indore spotlight */
-@keyframes flameSway {
-  0%, 100% {
-    transform: scaleY(1) skewX(0deg);
-  }
-  50% {
-    transform: scaleY(1.08) skewX(-2.5deg);
-  }
-}
-
-@keyframes plumeDrift {
-  0%, 100% {
-    transform: translate(0px, 0px) scale(1);
-    opacity: 0.72;
-  }
-  50% {
-    transform: translate(12px, -10px) scale(1.06);
-    opacity: 0.92;
-  }
-}
-
-@keyframes ocrSweep {
-  0%, 100% {
-    transform: translateY(-38px);
-    opacity: 0.2;
-  }
-  50% {
-    transform: translateY(42px);
-    opacity: 0.95;
-  }
-}
-
-@keyframes waveBounce {
-  0%, 100% {
-    transform: scaleY(0.55);
-  }
-  50% {
-    transform: scaleY(1);
-  }
-}
-
-@keyframes radarPing {
-  0% {
-    transform: scale(0.6);
-    opacity: 0.75;
-  }
-  100% {
-    transform: scale(1.9);
-    opacity: 0;
-  }
-}
-
-.animate-flame-sway {
-  animation: flameSway 2.6s ease-in-out infinite;
-  transform-origin: bottom center;
-}
-
-.animate-plume-drift {
-  animation: plumeDrift 5.5s ease-in-out infinite;
-}
-
-.animate-ocr-sweep {
-  animation: ocrSweep 2.8s ease-in-out infinite;
-}
-
-.animate-radar-ping {
-  animation: radarPing 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
+  .animate-mint-pulse,
+  .animate-chip-bob-a,
+  .animate-chip-bob-b,
   .animate-flame-sway,
   .animate-plume-drift,
   .animate-ocr-sweep,
-  .animate-radar-ping {
-    animation: none;
+  .animate-radar-ping,
+  .animate-wave-bar,
+  .animate-chart-scan,
+  .nav-live-dot {
+    animation: none !important;
   }
+}
+
+/* TiltCard glare pseudo-element driven purely by CSS variables */
+.tilt-card-node {
+  transform: perspective(960px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
+}
+
+.tilt-card-glare {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  background: radial-gradient(320px circle at 50% 50%, rgba(255, 255, 255, 0.14), transparent 64%);
+  transform: translate3d(var(--glare-x, 0px), var(--glare-y, 0px), 0);
+}
+
+.tilt-card-node[data-hovered="true"] .tilt-card-glare {
+  opacity: 1;
 }
 
 /* Clean custom scrollbar */
@@ -469,12 +418,12 @@ html.studio-cursor-active .native-text-cursor {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(139, 92, 246, 0.32);
+  background: rgba(139, 92, 246, 0.3);
   border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(139, 92, 246, 0.56);
+  background: rgba(139, 92, 246, 0.52);
 }
 
 /* Lenis smooth scroll base */
@@ -482,15 +431,10 @@ html.lenis, html.lenis body {
   height: auto;
 }
 
-.lenis.lenis-smooth {
-  scroll-behavior: auto !important;
-}
-
 .lenis.lenis-stopped {
   overflow: hidden;
 }
 
-/* Focus ring accessibility */
 :focus-visible {
   outline: 2px solid var(--accent-violet);
   outline-offset: 2px;
