@@ -39,14 +39,14 @@ export function ArchiveAndAchievements({ selectedSkills }: ArchiveAndAchievement
   const hasSkillFilter = selectedSkills.length > 0;
 
   return (
-    <section id="archive" className="relative overflow-hidden py-20 sm:py-24">
+    <section id="archive" className="relative overflow-hidden py-14 sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <motion.h2
           initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-          className="font-display mb-8 text-[clamp(2.2rem,4.5vw,3.4rem)] font-bold leading-[1.02] tracking-[-0.03em] text-[var(--text-primary)]"
+          className="font-display mb-6 text-[clamp(1.9rem,4.5vw,3.4rem)] font-bold leading-[1.02] tracking-[-0.03em] text-[var(--text-primary)] sm:mb-8"
         >
           More Work
         </motion.h2>
@@ -73,19 +73,21 @@ export function ArchiveAndAchievements({ selectedSkills }: ArchiveAndAchievement
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.2 }}
                   transition={{ duration: 0.45, delay: idx * 0.04 }}
-                  className={`group grid grid-cols-1 items-center gap-2 px-6 py-5 transition-all duration-300 hover:bg-[var(--bg-chip)] md:grid-cols-12 md:gap-4 ${
+                  className={`group flex items-start justify-between gap-3 px-4 py-4 transition-all duration-300 hover:bg-[var(--bg-chip)] sm:px-6 sm:py-5 md:grid md:grid-cols-12 md:items-center md:gap-4 ${
                     matches ? 'opacity-100' : 'opacity-30'
                   }`}
                 >
-                  <p className="font-heading text-base font-semibold tracking-[-0.015em] text-[var(--text-primary)] transition-colors group-hover:text-[var(--accent-violet)] md:col-span-5">
-                    {repo.name}
-                  </p>
+                  <div className="min-w-0 flex-1 space-y-1 md:contents">
+                    <p className="font-heading break-words text-[15px] font-semibold tracking-[-0.015em] text-[var(--text-primary)] transition-colors group-hover:text-[var(--accent-violet)] sm:text-base md:col-span-5">
+                      {repo.name}
+                    </p>
 
-                  <p className="text-sm text-[var(--text-muted)] transition-colors group-hover:text-[var(--text-secondary)] md:col-span-6">
-                    {repo.description}
-                  </p>
+                    <p className="text-[13px] text-[var(--text-muted)] transition-colors group-hover:text-[var(--text-secondary)] sm:text-sm md:col-span-6">
+                      {repo.description}
+                    </p>
+                  </div>
 
-                  <div className="flex items-center md:col-span-1 md:justify-end">
+                  <div className="flex shrink-0 items-center md:col-span-1 md:justify-end">
                     <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface-solid)] text-[var(--text-muted)] transition-all duration-300 group-hover:border-[var(--accent-violet)] group-hover:bg-[var(--accent-violet)] group-hover:text-white">
                       <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                     </span>
@@ -97,7 +99,7 @@ export function ArchiveAndAchievements({ selectedSkills }: ArchiveAndAchievement
         </div>
 
         {/* Single home for all key highlights & metrics (4 balanced cards) */}
-        <div id="achievements" className="mt-16 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div id="achievements" className="mt-12 grid grid-cols-1 gap-4 sm:mt-16 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
           {ACHIEVEMENTS.map((item, idx) => {
             const style =
               ACHIEVEMENT_STYLE[item.id as keyof typeof ACHIEVEMENT_STYLE] ||

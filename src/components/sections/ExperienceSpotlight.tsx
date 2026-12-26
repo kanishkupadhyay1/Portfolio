@@ -12,14 +12,14 @@ export function ExperienceSpotlight() {
   const isFire = mode === 'FIRE';
 
   return (
-    <section id="experience" ref={sectionRef} className="relative py-20 sm:py-24">
+    <section id="experience" ref={sectionRef} className="relative py-14 sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <motion.h2
           initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.15 }}
           transition={{ duration: 0.45 }}
-          className="font-display mb-8 text-[clamp(2.2rem,4.5vw,3.4rem)] font-bold leading-[1.02] tracking-[-0.03em] text-[var(--text-primary)]"
+          className="font-display mb-6 text-[clamp(1.9rem,4.5vw,3.4rem)] font-bold leading-[1.02] tracking-[-0.03em] text-[var(--text-primary)] sm:mb-8"
         >
           Experience
         </motion.h2>
@@ -29,7 +29,7 @@ export function ExperienceSpotlight() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.15 }}
           transition={{ duration: 0.48 }}
-          className={`glass-surface relative overflow-hidden rounded-3xl p-6 transition-colors duration-300 sm:p-8 lg:p-10 ${
+          className={`glass-surface relative overflow-hidden rounded-3xl p-5 transition-colors duration-300 sm:p-8 lg:p-10 ${
             isFire ? 'border-[#F97316]/30' : 'border-[#0EA5E9]/30'
           }`}
         >

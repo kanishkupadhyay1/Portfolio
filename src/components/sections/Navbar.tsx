@@ -61,7 +61,7 @@ export function Navbar() {
             backgroundColor: scrolled ? 'var(--bg-nav-scrolled)' : 'var(--bg-nav)',
             borderColor: 'var(--border-hairline)',
           }}
-          className={`flex items-center justify-between rounded-full border px-4 py-2.5 transition-[background-color,box-shadow] duration-200 sm:px-5 ${
+          className={`flex items-center justify-between rounded-full border px-3 py-2 transition-[background-color,box-shadow] duration-200 sm:px-5 sm:py-2.5 ${
             scrolled ? 'shadow-[0_12px_32px_-16px_rgba(0,0,0,0.45)] backdrop-blur-sm' : ''
           }`}
         >

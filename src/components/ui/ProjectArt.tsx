@@ -16,13 +16,13 @@ export function ProjectArt({ projectId }: ProjectArtProps) {
     case 'fundsphere':
       return (
         <div
-          className="relative flex h-full w-full items-center justify-center overflow-hidden bg-gradient-to-br from-[#064E3B] via-[#0F766E] to-[#B45309] p-4 sm:p-6"
+          className="relative flex h-full w-full items-center justify-center overflow-hidden bg-gradient-to-br from-[#064E3B] via-[#0F766E] to-[#B45309] p-3 sm:p-6"
           style={{
             backgroundImage:
               'radial-gradient(240px circle at 18% 12%, rgba(52,211,153,0.34), transparent 62%), radial-gradient(240px circle at 88% 92%, rgba(251,191,36,0.28), transparent 62%), linear-gradient(135deg, #064E3B, #0F766E 58%, #B45309)',
           }}
         >
-          <div className="relative flex h-[204px] w-full max-w-[540px] flex-col overflow-hidden rounded-xl border border-white/25 bg-[#0B1220]/94 shadow-[0_20px_44px_-18px_rgba(0,0,0,0.6)]">
+          <div className="relative flex h-[176px] w-full max-w-[540px] flex-col overflow-hidden rounded-xl border border-white/25 bg-[#0B1220]/94 shadow-[0_20px_44px_-18px_rgba(0,0,0,0.6)] sm:h-[204px]">
             <div className="flex items-center gap-2 border-b border-white/10 bg-white/[0.04] px-3.5 py-2">
               <span className="h-2 w-2 rounded-full bg-[#FB7185]" />
               <span className="h-2 w-2 rounded-full bg-[#FBBF24]" />
@@ -32,7 +32,7 @@ export function ProjectArt({ projectId }: ProjectArtProps) {
               </div>
             </div>
 
-            <div className="relative grid flex-1 grid-cols-12 gap-3 p-3.5">
+            <div className="relative grid flex-1 grid-cols-12 gap-2 p-2.5 sm:gap-3 sm:p-3.5">
               <div className="col-span-5 flex flex-col justify-between rounded-lg border border-white/20 bg-gradient-to-br from-[#065F46] via-[#0F766E] to-[#1E293B] p-3">
                 <div className="flex items-center justify-between">
                   <div className="h-4 w-6 rounded-sm bg-gradient-to-br from-[#FDE68A] to-[#D97706]" />
@@ -344,7 +344,7 @@ export function ProjectArt({ projectId }: ProjectArtProps) {
             className="animate-radar-ping pointer-events-none absolute h-24 w-24 rounded-full border border-[#67E8F9]/60"
           />
 
-          <div className="relative z-10 grid -rotate-10 skew-x-12 grid-cols-3 gap-2 rounded-xl border border-white/25 bg-[#0B1220]/92 p-3 shadow-xl">
+          <div className="relative z-10 grid -rotate-10 skew-x-12 grid-cols-3 gap-1.5 rounded-xl border border-white/25 bg-[#0B1220]/92 p-2.5 shadow-xl sm:gap-2 sm:p-3">
             {[
               { occupied: true },
               { occupied: false },
@@ -355,7 +355,7 @@ export function ProjectArt({ projectId }: ProjectArtProps) {
             ].map((bay, idx) => (
               <div
                 key={idx}
-                className={`relative flex h-11 w-14 flex-col items-center justify-center rounded-md border ${
+                className={`relative flex h-10 w-12 flex-col items-center justify-center rounded-md border sm:h-11 sm:w-14 ${
                   bay.occupied
                     ? 'border-[#FB7185]/60 bg-[#FB7185]/18'
                     : 'border-[#34D399]/60 bg-[#34D399]/18'
@@ -391,7 +391,7 @@ export function ProjectArt({ projectId }: ProjectArtProps) {
               <span className="h-2 w-2 rounded-full bg-[#34D399]" />
               <span className="font-mono-tech ml-2 text-[9px] text-slate-400">Solution.java</span>
             </div>
-            <pre className="font-mono-tech px-3.5 py-3 text-[9.5px] leading-[1.65] text-slate-300">
+            <pre className="font-mono-tech overflow-x-hidden px-3 py-2.5 text-[8.5px] leading-[1.6] text-slate-300 sm:px-3.5 sm:py-3 sm:text-[9.5px] sm:leading-[1.65]">
               <code>
                 <span className="text-[#C084FC]">int</span>{' '}
                 <span className="text-[#60A5FA]">solve</span>(

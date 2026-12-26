@@ -54,7 +54,7 @@ export function FeaturedProjects({
   };
 
   return (
-    <section id="projects" ref={sectionRef} className="relative py-20 sm:py-24">
+    <section id="projects" ref={sectionRef} className="relative py-14 sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <motion.div
           initial={{ opacity: 0, y: 18 }}
@@ -63,7 +63,7 @@ export function FeaturedProjects({
           transition={{ duration: 0.45 }}
           className="mb-8 flex flex-col justify-between gap-5 lg:flex-row lg:items-end"
         >
-          <h2 className="font-display text-[clamp(2.2rem,4.5vw,3.4rem)] font-bold leading-[1.02] tracking-[-0.03em] text-[var(--text-primary)]">
+          <h2 className="font-display text-[clamp(1.9rem,4.5vw,3.4rem)] font-bold leading-[1.02] tracking-[-0.03em] text-[var(--text-primary)]">
             Projects
           </h2>
 
@@ -146,7 +146,7 @@ export function FeaturedProjects({
                   <div className="flex h-full flex-col">
                     <div
                       className={`relative w-full overflow-hidden ${
-                        isHeroCard ? 'h-64 sm:h-72' : 'h-56 sm:h-60'
+                        isHeroCard ? 'h-52 sm:h-72' : 'h-52 sm:h-60'
                       }`}
                     >
                       {project.previewImage ? (

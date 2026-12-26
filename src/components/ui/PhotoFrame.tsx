@@ -74,7 +74,7 @@ export function PhotoLightbox({ slot, onClose }: PhotoLightboxProps) {
             }}
             className="relative flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border p-4 shadow-2xl sm:p-5"
           >
-            <div className="mb-3 flex items-center justify-between gap-4">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 sm:gap-4">
               <div>
                 <p className="font-heading text-sm font-semibold text-[var(--text-primary)]">
                   {slot.caption}

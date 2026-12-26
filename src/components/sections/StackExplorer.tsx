@@ -141,7 +141,7 @@ export function StackExplorer({ selectedSkills, onChangeSkills }: StackExplorerP
     : null;
 
   return (
-    <section id="stack" className="relative py-20 sm:py-24">
+    <section id="stack" className="relative py-14 sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <motion.div
           initial={{ opacity: 0, y: 18 }}
@@ -151,12 +151,13 @@ export function StackExplorer({ selectedSkills, onChangeSkills }: StackExplorerP
           className="mb-8 flex flex-col justify-between gap-5 lg:flex-row lg:items-end"
         >
           <div>
-            <h2 className="font-display text-[clamp(2.2rem,4.5vw,3.4rem)] font-bold leading-[1.02] tracking-[-0.03em] text-[var(--text-primary)]">
+            <h2 className="font-display text-[clamp(1.9rem,4.5vw,3.4rem)] font-bold leading-[1.02] tracking-[-0.03em] text-[var(--text-primary)]">
               Tech Stack
             </h2>
             <p className="mt-2.5 flex items-center gap-2 text-sm text-[var(--text-muted)]">
               <MousePointerSquareDashed className="h-4 w-4 text-[var(--accent-violet)]" />
-              <span>Click or drag across skills to filter projects below.</span>
+              <span className="sm:hidden">Tap skills to filter projects below.</span>
+              <span className="hidden sm:inline">Click or drag across skills to filter projects below.</span>
             </p>
           </div>
 
@@ -195,7 +196,7 @@ export function StackExplorer({ selectedSkills, onChangeSkills }: StackExplorerP
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.16 }}
           transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="glass-surface relative select-none overflow-hidden rounded-3xl p-6 sm:p-8"
+          className="glass-surface relative select-none overflow-hidden rounded-3xl p-5 sm:p-8"
         >
           {rectBox && didDragMoveRef.current && (
             <div

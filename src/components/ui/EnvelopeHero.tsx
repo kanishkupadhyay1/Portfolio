@@ -103,7 +103,7 @@ export function EnvelopeHero({ slot, startReveal, onOpenLightbox }: EnvelopeHero
       ref={wrapperRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="relative mx-auto flex w-full max-w-[400px] items-end justify-center pt-40 pb-2 sm:max-w-[420px] sm:pt-44"
+      className="relative mx-auto flex w-full max-w-[340px] items-end justify-center pt-32 pb-2 sm:max-w-[420px] sm:pt-44"
     >
       {/* Pure feathered radial-gradient studio halo (zero blur() cost) */}
       <div
@@ -117,8 +117,8 @@ export function EnvelopeHero({ slot, startReveal, onOpenLightbox }: EnvelopeHero
 
       {/* Main 3D Envelope Stage */}
       <div
-        className="relative w-full max-w-[356px] sm:max-w-[376px]"
-        style={{ perspective: '1100px', height: '248px' }}
+        className="relative h-[210px] w-full max-w-[306px] sm:h-[248px] sm:max-w-[376px]"
+        style={{ perspective: '1100px' }}
       >
         {/* z-10 — Envelope Back Wall & Luminous Inner Liner */}
         <div
@@ -154,7 +154,7 @@ export function EnvelopeHero({ slot, startReveal, onOpenLightbox }: EnvelopeHero
             zIndex: flapBehind ? 11 : 35,
             willChange: flapSettled ? 'auto' : 'transform',
           }}
-          className="pointer-events-none absolute inset-x-0 top-0 h-[156px]"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[132px] sm:h-[156px]"
         >
           {/* Outer Flap Face (visible when CLOSED: wide base at hinge y=0, rounded tip DOWN at y=144) */}
           <div
@@ -231,8 +231,8 @@ export function EnvelopeHero({ slot, startReveal, onOpenLightbox }: EnvelopeHero
 
         {/* z-20 — Rising Baked Waist-Up Sticker Cutout (centered, legs clipped strictly below pocket line) */}
         <div
-          className="pointer-events-none absolute inset-x-0 bottom-[10px] z-20 overflow-hidden"
-          style={{ height: '420px', borderRadius: '0 0 14px 14px' }}
+          className="pointer-events-none absolute inset-x-0 bottom-[10px] z-20 h-[350px] overflow-hidden sm:h-[420px]"
+          style={{ borderRadius: '0 0 14px 14px' }}
         >
           <button
             ref={cutoutRef}
@@ -248,7 +248,7 @@ export function EnvelopeHero({ slot, startReveal, onOpenLightbox }: EnvelopeHero
                 ? 'none'
                 : 'transform 0.56s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease',
             }}
-            className="pointer-events-auto absolute inset-x-0 bottom-[78px] mx-auto flex items-end justify-center focus-visible:outline-none"
+            className="pointer-events-auto absolute inset-x-0 bottom-[62px] mx-auto flex items-end justify-center focus-visible:outline-none sm:bottom-[78px]"
           >
             <img
               src={slot.src ?? ''}
@@ -258,7 +258,7 @@ export function EnvelopeHero({ slot, startReveal, onOpenLightbox }: EnvelopeHero
               loading="eager"
               decoding="async"
               fetchPriority="high"
-              className="block h-auto max-h-[275px] w-auto max-w-[86%] select-none object-contain object-bottom sm:max-h-[290px]"
+              className="block h-auto max-h-[228px] w-auto max-w-[86%] select-none object-contain object-bottom sm:max-h-[290px]"
             />
           </button>
         </div>

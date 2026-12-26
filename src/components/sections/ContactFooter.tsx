@@ -87,7 +87,7 @@ export function ContactFooter() {
   return (
     <footer
       id="contact"
-      className="relative overflow-hidden border-t border-[var(--border-hairline)] pt-20 pb-10 sm:pt-24"
+      className="relative overflow-hidden border-t border-[var(--border-hairline)] pt-14 pb-10 sm:pt-24"
     >
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6">
         <motion.div
@@ -95,7 +95,7 @@ export function ContactFooter() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-          className="glass-surface relative overflow-hidden rounded-3xl p-8 sm:p-12 lg:p-16"
+          className="glass-surface relative overflow-hidden rounded-3xl p-5 sm:p-12 lg:p-16"
         >
           <div
             aria-hidden="true"
@@ -110,9 +110,9 @@ export function ContactFooter() {
             className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#8B5CF6] via-[#06B6D4] via-[#10B981] to-[#FB7185]"
           />
 
-          <div className="relative z-10 flex flex-col items-start justify-between gap-10 lg:flex-row lg:items-end">
-            <div className="max-w-2xl">
-              <h2 className="font-display text-[clamp(2.2rem,5vw,4rem)] font-bold leading-[1.02] tracking-[-0.03em] text-[var(--text-primary)]">
+          <div className="relative z-10 flex flex-col items-start justify-between gap-8 sm:gap-10 lg:flex-row lg:items-end">
+            <div className="w-full max-w-2xl min-w-0">
+              <h2 className="font-display text-[clamp(1.85rem,5vw,4rem)] font-bold leading-[1.04] tracking-[-0.03em] text-[var(--text-primary)]">
                 Let&apos;s build something{' '}
                 <span className="bg-gradient-to-r from-[#7C3AED] via-[#06B6D4] to-[#FB7185] bg-clip-text text-transparent">
                   fast, intelligent, and durable.
@@ -130,9 +130,9 @@ export function ContactFooter() {
                 </span>
               </div>
 
-              <div className="mt-8 flex flex-wrap items-center gap-5">
-                <div className="relative inline-flex">
-                  <HoldToCopyButton value={PROFILE.email} className="relative z-10 ring-1 ring-[#8B5CF6]/35" />
+              <div className="mt-7 flex flex-wrap items-center gap-4 sm:mt-8 sm:gap-5">
+                <div className="relative inline-flex max-w-full">
+                  <HoldToCopyButton value={PROFILE.email} className="relative z-10 max-w-full ring-1 ring-[#8B5CF6]/35" />
                 </div>
                 <a
                   href={`mailto:${PROFILE.email}`}
@@ -145,7 +145,7 @@ export function ContactFooter() {
             </div>
 
             {/* Clean Magnetic Social Links */}
-            <div className="flex flex-wrap gap-2.5 lg:flex-col lg:min-w-[180px]">
+            <div className="grid w-full grid-cols-2 gap-2.5 sm:flex sm:w-auto sm:flex-wrap lg:min-w-[180px] lg:flex-col">
               {SOCIAL_LINKS.map((link) => {
                 const cfg = SOCIAL_CONFIG[link.id];
                 const Icon = cfg.icon;
@@ -158,7 +158,7 @@ export function ContactFooter() {
                     rel={isExternal ? 'noopener noreferrer' : undefined}
                     tooltip={link.tooltip}
                     strength={0.28}
-                    className={`group inline-flex min-w-[168px] items-center justify-between gap-3 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface-solid)] px-4 py-2.5 text-sm text-[var(--text-primary)] shadow-sm transition-all duration-300 ${cfg.hoverClass}`}
+                    className={`group inline-flex w-full min-w-0 items-center justify-between gap-2 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface-solid)] px-3.5 py-2.5 text-xs text-[var(--text-primary)] shadow-sm transition-all duration-300 sm:w-auto sm:min-w-[168px] sm:gap-3 sm:px-4 sm:text-sm ${cfg.hoverClass}`}
                   >
                     <span className="inline-flex items-center gap-2.5">
                       <Icon className={`h-4 w-4 transition-colors ${cfg.iconColor}`} />

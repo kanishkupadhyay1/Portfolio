@@ -114,7 +114,7 @@ export function HoldToCopyButton({ value, className = '' }: HoldToCopyButtonProp
         backgroundColor: 'var(--bg-surface-solid)',
         borderColor: 'var(--border-strong)',
       }}
-      className={`group relative inline-flex select-none items-center gap-3.5 overflow-hidden rounded-full border px-5 py-3 pr-6 text-left shadow-lg transition-transform duration-200 active:scale-[0.985] ${className}`}
+      className={`group relative inline-flex max-w-full select-none items-center gap-2.5 overflow-hidden rounded-full border px-3.5 py-2.5 pr-4 text-left shadow-lg transition-transform duration-200 active:scale-[0.985] sm:gap-3.5 sm:px-5 sm:py-3 sm:pr-6 ${className}`}
     >
       <span
         aria-hidden="true"
@@ -156,11 +156,11 @@ export function HoldToCopyButton({ value, className = '' }: HoldToCopyButtonProp
         </span>
       </span>
 
-      <span className="relative z-10 flex flex-col">
-        <span className="font-mono-tech text-[10px] tracking-[0.1em] uppercase text-[var(--text-muted)]">
+      <span className="relative z-10 flex min-w-0 flex-col">
+        <span className="font-mono-tech text-[9.5px] tracking-[0.1em] uppercase text-[var(--text-muted)] sm:text-[10px]">
           {copied ? 'Copied' : isHolding ? 'Keep holding…' : 'Hold to copy'}
         </span>
-        <span className="font-mono-tech text-sm font-medium text-[var(--text-primary)]">
+        <span className="font-mono-tech truncate text-[11.5px] font-medium text-[var(--text-primary)] sm:text-sm">
           {copied ? 'COPIED!' : value}
         </span>
       </span>

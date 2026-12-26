@@ -21,7 +21,7 @@ export function AboutPhotos({ onOpenLightbox }: AboutPhotosProps) {
   const leaningSlot = PHOTO_SLOTS.highlight;
 
   return (
-    <section id="about" className="relative py-20 sm:py-24">
+    <section id="about" className="relative py-14 sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-14">
           <motion.div
@@ -31,7 +31,7 @@ export function AboutPhotos({ onOpenLightbox }: AboutPhotosProps) {
             transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
             className="lg:col-span-5"
           >
-            <h2 className="font-display text-[clamp(2.2rem,4.5vw,3.4rem)] font-bold leading-[1.02] tracking-[-0.03em] text-[var(--text-primary)]">
+            <h2 className="font-display text-[clamp(1.9rem,4.5vw,3.4rem)] font-bold leading-[1.02] tracking-[-0.03em] text-[var(--text-primary)]">
               About
             </h2>
 
@@ -63,11 +63,11 @@ export function AboutPhotos({ onOpenLightbox }: AboutPhotosProps) {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.15 }}
               transition={{ duration: 0.45, delay: 0.05 }}
-              className="relative flex h-[310px] items-end justify-center"
+              className="relative mx-auto flex h-[290px] w-full max-w-[320px] items-end justify-center sm:h-[310px] sm:max-w-none"
             >
               <div
                 aria-hidden="true"
-                className="absolute inset-x-3 bottom-0 h-[225px] -rotate-2 rounded-[1.8rem] bg-gradient-to-br from-[#F59E0B] via-[#FB923C] to-[#F43F5E] shadow-[0_20px_44px_-22px_rgba(245,158,11,0.45)]"
+                className="absolute inset-x-3 bottom-0 h-[210px] -rotate-2 rounded-[1.8rem] bg-gradient-to-br from-[#F59E0B] via-[#FB923C] to-[#F43F5E] shadow-[0_20px_44px_-22px_rgba(245,158,11,0.45)] sm:h-[225px]"
               />
 
               <div className="pointer-events-none absolute inset-x-0 bottom-[14px] z-10 overflow-hidden">
@@ -86,7 +86,7 @@ export function AboutPhotos({ onOpenLightbox }: AboutPhotosProps) {
                     height={522}
                     loading="lazy"
                     decoding="async"
-                    className={`block max-h-[285px] w-auto max-w-[84%] select-none object-contain object-bottom ${
+                    className={`block max-h-[265px] w-auto max-w-[82%] select-none object-contain object-bottom sm:max-h-[285px] sm:max-w-[84%] ${
                       prefersReducedMotion
                         ? ''
                         : 'transition-transform duration-300 ease-out hover:-translate-y-1.5 hover:rotate-1'
@@ -97,7 +97,7 @@ export function AboutPhotos({ onOpenLightbox }: AboutPhotosProps) {
 
               <div
                 aria-hidden="true"
-                className="pointer-events-none relative z-20 mx-3 flex h-[44px] w-full items-center justify-between rounded-b-[1.8rem] border-t border-white/30 bg-gradient-to-r from-[#D97706] via-[#EA580C] to-[#E11D48] px-5"
+                className="pointer-events-none absolute inset-x-3 bottom-0 z-20 flex h-[44px] items-center justify-between rounded-b-[1.8rem] border-t border-white/30 bg-gradient-to-r from-[#D97706] via-[#EA580C] to-[#E11D48] px-5"
               >
                 <span className="font-mono-tech text-[10px] font-semibold tracking-[0.12em] uppercase text-white/95">
                   Builder
@@ -111,11 +111,11 @@ export function AboutPhotos({ onOpenLightbox }: AboutPhotosProps) {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.15 }}
               transition={{ duration: 0.45, delay: 0.1 }}
-              className="relative flex h-[310px] items-end justify-center sm:translate-y-6"
+              className="relative mx-auto flex h-[290px] w-full max-w-[320px] items-end justify-center sm:h-[310px] sm:max-w-none sm:translate-y-6"
             >
               <div
                 aria-hidden="true"
-                className="absolute inset-x-3 bottom-0 h-[225px] rotate-2 rounded-[1.8rem] bg-gradient-to-br from-[#FB7185] via-[#EC4899] to-[#8B5CF6] shadow-[0_20px_44px_-22px_rgba(236,72,153,0.45)]"
+                className="absolute inset-x-3 bottom-0 h-[210px] rotate-2 rounded-[1.8rem] bg-gradient-to-br from-[#FB7185] via-[#EC4899] to-[#8B5CF6] shadow-[0_20px_44px_-22px_rgba(236,72,153,0.45)] sm:h-[225px]"
               />
 
               <div className="pointer-events-none absolute inset-x-0 bottom-[14px] z-10 overflow-hidden">
@@ -134,7 +134,7 @@ export function AboutPhotos({ onOpenLightbox }: AboutPhotosProps) {
                     height={314}
                     loading="lazy"
                     decoding="async"
-                    className={`block max-h-[250px] w-auto max-w-[90%] select-none object-contain object-bottom ${
+                    className={`block max-h-[235px] w-auto max-w-[88%] select-none object-contain object-bottom sm:max-h-[250px] sm:max-w-[90%] ${
                       prefersReducedMotion
                         ? ''
                         : 'transition-transform duration-300 ease-out hover:-translate-y-1.5 hover:-rotate-1'
@@ -145,7 +145,7 @@ export function AboutPhotos({ onOpenLightbox }: AboutPhotosProps) {
 
               <div
                 aria-hidden="true"
-                className="pointer-events-none relative z-20 mx-3 flex h-[44px] w-full items-center justify-between rounded-b-[1.8rem] border-t border-white/30 bg-gradient-to-r from-[#E11D48] via-[#DB2777] to-[#7C3AED] px-5"
+                className="pointer-events-none absolute inset-x-3 bottom-0 z-20 flex h-[44px] items-center justify-between rounded-b-[1.8rem] border-t border-white/30 bg-gradient-to-r from-[#E11D48] via-[#DB2777] to-[#7C3AED] px-5"
               >
                 <span className="font-mono-tech text-[10px] font-semibold tracking-[0.12em] uppercase text-white/95">
                   Off-Grid

@@ -108,6 +108,11 @@ body {
   font-family: var(--font-body);
   overflow-x: clip;
   min-height: 100svh;
+  -webkit-tap-highlight-color: transparent;
+}
+
+a, button {
+  touch-action: manipulation;
 }
 
 /* ─── Live Circular Water-Bubble View Transitions ───────────────────────────── */

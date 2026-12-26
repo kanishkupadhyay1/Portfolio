@@ -65,7 +65,7 @@ export function Hero({ onOpenLightbox, startReveal }: HeroProps) {
       ref={sectionRef}
       onMouseMove={handleHeroPointerMove}
       onMouseLeave={handleHeroPointerLeave}
-      className="in-view relative flex min-h-[100svh] items-center overflow-hidden pt-28 pb-16 sm:pt-32 sm:pb-20"
+      className="in-view relative flex min-h-[100svh] items-center overflow-hidden pt-24 pb-12 sm:pt-32 sm:pb-20"
     >
       <div aria-hidden="true" className="hero-subtle-grid pointer-events-none absolute inset-0" />
       <CompassFieldCanvas />
@@ -84,7 +84,7 @@ export function Hero({ onOpenLightbox, startReveal }: HeroProps) {
         />
       )}
 
-      <div className="relative z-10 mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:gap-10">
+      <div className="relative z-10 mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-10 px-4 sm:gap-12 sm:px-6 lg:grid-cols-12 lg:gap-10">
         <div className="flex flex-col items-start text-left lg:col-span-7">
           <motion.div
             initial={{ opacity: 0, y: 12 }}
@@ -100,7 +100,7 @@ export function Hero({ onOpenLightbox, startReveal }: HeroProps) {
 
           {/* Strictly left-aligned Hero h1 with generous line-height & padding so 'y' descenders never clip */}
           <div data-cursor="invert" className="isolate block w-full select-none text-left">
-            <h1 className="font-display text-left text-[clamp(3rem,7.2vw,6.1rem)] font-bold leading-[1.12] tracking-[-0.035em] text-[var(--text-primary)]">
+            <h1 className="font-display text-left text-[clamp(2.35rem,7.2vw,6.1rem)] font-bold leading-[1.12] tracking-[-0.035em] text-[var(--text-primary)]">
               <span className="-mb-[0.14em] block overflow-hidden pb-[0.18em]">
                 <motion.span
                   className="block"
@@ -128,7 +128,7 @@ export function Hero({ onOpenLightbox, startReveal }: HeroProps) {
             initial={{ opacity: 0, y: 12 }}
             animate={startReveal ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
             transition={{ duration: 0.48, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-3 max-w-xl text-left text-base leading-relaxed text-[var(--text-secondary)] sm:text-[17px]"
+            className="mt-3 max-w-xl text-left text-[15px] leading-relaxed text-[var(--text-secondary)] sm:text-[17px]"
           >
             {PROFILE.subtitle}
           </motion.p>
@@ -137,11 +137,11 @@ export function Hero({ onOpenLightbox, startReveal }: HeroProps) {
             initial={{ opacity: 0, y: 12 }}
             animate={startReveal ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
             transition={{ duration: 0.48, delay: 0.32, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-8 flex flex-wrap items-center gap-3.5"
+            className="mt-7 flex flex-wrap items-center gap-3 sm:mt-8 sm:gap-3.5"
           >
             <MagneticButton
               href="#projects"
-              className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#7C3AED] via-[#6366F1] to-[#06B6D4] px-6 py-3 text-sm font-semibold text-white shadow-lg transition-transform hover:brightness-110"
+              className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#7C3AED] via-[#6366F1] to-[#06B6D4] px-5 py-2.5 text-sm font-semibold text-white shadow-lg transition-transform hover:brightness-110 sm:px-6 sm:py-3"
             >
               <span>Explore Projects</span>
               <ArrowDownRight className="h-4 w-4" />
@@ -156,7 +156,7 @@ export function Hero({ onOpenLightbox, startReveal }: HeroProps) {
                   document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
                 }
               }}
-              className="glass-surface inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-violet)]"
+              className="glass-surface inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-violet)] sm:px-6 sm:py-3"
             >
               <Download className="h-4 w-4 text-[var(--accent-violet)]" />
               <span>Download Resume</span>
@@ -167,7 +167,7 @@ export function Hero({ onOpenLightbox, startReveal }: HeroProps) {
             initial={{ opacity: 0, y: 10 }}
             animate={startReveal ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
             transition={{ duration: 0.45, delay: 0.4, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-7 flex flex-wrap items-center gap-2.5"
+            className="mt-6 flex flex-wrap items-center gap-2 sm:mt-7 sm:gap-2.5"
           >
             {SOCIAL_LINKS.map((link) => {
               const Icon = SOCIAL_ICON_MAP[link.id];

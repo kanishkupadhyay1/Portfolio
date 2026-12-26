@@ -97,7 +97,7 @@ export function CrosshairFrame({ mode, onModeChange }: CrosshairFrameProps) {
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
         data-cursor="crosshair"
-        className={`relative min-h-[300px] w-full flex-1 overflow-hidden rounded-2xl border transition-colors duration-300 sm:min-h-[340px] ${
+        className={`relative min-h-[240px] w-full flex-1 overflow-hidden rounded-2xl border transition-colors duration-300 sm:min-h-[340px] ${
           isFire
             ? 'border-[#F97316]/35 bg-gradient-to-b from-[#1A0D0A] via-[#27100A] to-[#0E0908]'
             : 'border-[#0EA5E9]/35 bg-gradient-to-b from-[#0A1322] via-[#101C36] to-[#080D18]'
@@ -124,7 +124,7 @@ export function CrosshairFrame({ mode, onModeChange }: CrosshairFrameProps) {
                 'radial-gradient(240px circle at 50% 56%, rgba(245,158,11,0.34), rgba(239,68,68,0.18) 45%, transparent 72%)',
             }}
           >
-            <svg viewBox="0 0 200 220" className="animate-flame-sway relative z-10 h-52 w-48">
+            <svg viewBox="0 0 200 220" className="animate-flame-sway relative z-10 h-40 w-36 sm:h-52 sm:w-48">
               <defs>
                 <linearGradient id="flameOuter" x1="0" y1="1" x2="0" y2="0">
                   <stop offset="0%" stopColor="#DC2626" />
